@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lector de bolsillo</title>
-<meta name="claude:search" content="Lector de libros en PDF para el móvil, en español. Se elige un PDF del propio dispositivo y la página lo convierte en texto grande y fluido, con capítulos, tamaño de letra, modo claro, sepia y oscuro, búsqueda, marcadores y posición de lectura guardada. Incluye un marcapasos que baja renglón a renglón a las palabras por minuto elegidas y una guía vertical central para lectura rápida. Portada roja y pantalla de lectura limpia, parecida a un lector de ebooks o EPUB.">
+<meta name="claude:search" content="Lector de libros en PDF y EPUB para el móvil, en español. Se elige un archivo del propio dispositivo y la página lo convierte en texto grande y fluido, con capítulos, tamaño de letra, modo claro, sepia y oscuro, búsqueda, marcadores y posición de lectura guardada. Incluye un marcapasos que baja renglón a renglón a las palabras por minuto elegidas y una guía vertical central para lectura rápida. Portada roja y pantalla de lectura limpia, parecida a un lector de ebooks o EPUB.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
 <style>
@@ -42,15 +42,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 #libros .quitar{width:80px;font-size:14px;color:#a3140b}
 </style>
 <main id="inicio">
-  <header><h1>Tu PDF, con letra que sí se lee</h1></header>
+  <header><h1>Tus libros, con letra que sí se lee</h1></header>
   <div class="dibujo" aria-hidden="true">
     <div class="hoja"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="movil">La letra <b>crece</b> y tú solo lees.</div>
   </div>
   <section>
     <div id="libros"></div>
-    <button id="elegir">Elegir el PDF</button>
-    <input id="archivo" type="file" accept="application/pdf,.pdf" hidden>
+    <button id="elegir">Elegir un PDF o EPUB</button>
+    <input id="archivo" type="file" accept="application/pdf,application/epub+zip,.pdf,.epub" hidden>
     <div id="barraCarga" hidden><i></i></div>
     <p id="aviso" role="status">El libro se queda en este dispositivo: no se sube a ningún sitio.</p>
   </section>
@@ -70,7 +70,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 #hilo{position:fixed;left:0;bottom:0;height:3px;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--accent);z-index:6}
 #texto{max-width:calc(var(--col,34em) + var(--mx)*2);touch-action:manipulation;margin:auto;font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;
 padding:calc(var(--st) + 76px) calc(var(--sr) + var(--mx)) calc(var(--sb) + 110px) calc(var(--sl) + var(--mx))}
-#texto p,#texto li{margin:0 0 .95em}
+#texto p{margin:0 0 .95em;white-space:pre-line}
+#texto a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:1px}
 #texto h2{font-size:1.65em;line-height:1.18;margin:3.2em 0 1.3em;padding-top:.7em;border-top:5px solid var(--accent);hyphens:none;-webkit-hyphens:none;text-wrap:balance}
 #texto h3{font-size:1.24em;line-height:1.25;margin:2em 0 .8em;hyphens:none;-webkit-hyphens:none;text-wrap:balance}
 #texto>:first-child{margin-top:0}
@@ -78,7 +79,8 @@ padding:calc(var(--st) + 76px) calc(var(--sr) + var(--mx)) calc(var(--sb) + 110p
 #texto .ind{margin:0 0 .5em;hyphens:none;-webkit-hyphens:none}#texto .ind.n2{padding-left:1.4em}#texto .ind.n1{margin-top:1.2em}
 #texto .ind a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:1px}
 #texto .cap::first-letter{float:left;font-size:3em;line-height:.86;padding-right:.08em;color:var(--accent)}
-#texto figure{margin:1.6em 0;background:#fff;border-radius:10px;overflow:hidden}#texto img{display:block;width:100%;height:auto}
+#texto hr{border:0;height:1.6em;margin:0 0 .95em;background:linear-gradient(var(--line),var(--line)) center/30% 2px no-repeat}
+#texto figure{margin:1.6em auto;background:#fff;border-radius:10px;overflow:hidden}#texto img{display:block;width:100%;height:auto}
 #texto .marca{background:color-mix(in srgb,var(--accent) 24%,transparent)}
 .just #texto p{text-align:justify}
 /* Marcapasos: franja que baja por renglones, guía central y mando flotante */
@@ -233,9 +235,20 @@ async function imagenes(pag,ops,alto,ancho,lineas){
     return{y:c.y1,img:r.toDataURL('image/jpeg',.88),w:r.width,h:r.height}});
   lz.width=0;return sal}
 
+/* Encabezados y pies: mismo texto, a la misma altura, en 3 páginas o más. Un número solo se ignora si avanza al paso de las páginas,
+   para no confundir «Capítulo 1», «Capítulo 2»... con un encabezado */
+function quitaEncabezados(pags,altos){const grupos={};
+  pags.forEach((pg,n)=>{const L=pg.filter(l=>l.txt),borde=new Set([...L.slice(0,3),...L.slice(-3)]);
+    for(const l of borde){if(l.y>altos[n]*.14&&l.y<altos[n]*.86||l.txt.length>110)continue;
+      const m=l.txt.match(/^(\d{1,4})\b\s*(.*)$|^(.*?)\s*\b(\d{1,4})$/),num=m&&(m[1]??m[4]),resto=m?m[1]?m[2]:m[3]:l.txt;
+      for(const c of m?[resto+'|'+(num-n),l.txt+'|']:[l.txt+'|']){const g=grupos[c]??=[];g.push({l,n})}}});
+  const fuera=new Set();
+  for(const g of Object.values(grupos))for(const a of g){const iguales=new Set(g.filter(b=>Math.abs(b.l.y-a.l.y)<3).map(b=>b.n));if(iguales.size>=3)fuera.add(a.l)}
+  pags.forEach((pg,n)=>{pags[n]=pg.filter(l=>!fuera.has(l))})}
+
 async function convierte(datos,nombre,avance){
   await cargaPdfjs();
-  const doc=await pdfjsLib.getDocument({data:datos,verbosity:0}).promise,N=doc.numPages,pags=[],tams={};
+  const doc=await pdfjsLib.getDocument({data:datos,verbosity:0}).promise,N=doc.numPages,pags=[],altos=[],tams={};
   for(let n=1;n<=N;n++){
     const pag=await doc.getPage(n),[vx,vy,vX,vY]=pag.view,alto=vY-vy,ancho=vX-vx,tc=await pag.getTextContent(),ops=await pag.getOperatorList();
     const lineas=[];
@@ -253,13 +266,17 @@ async function convierte(datos,nombre,avance){
       if(/^[\divxlc]{1,5}$/i.test(l.txt)&&l.y<alto*.09){continue} /* número de página: pasa al indicador de abajo */
       for(const k in h)tams[k]=(tams[k]||0)+h[k];buenas.push(l)}
     buenas.push(...await imagenes(pag,ops,alto,ancho,lineas));
-    pags.push(buenas.sort((a,b)=>b.y-a.y));pag.cleanup();avance(n/N)}
+    pags.push(buenas.sort((a,b)=>b.y-a.y));altos.push(alto);pag.cleanup();avance(n/N)}
+  quitaEncabezados(pags,altos);
   const base=moda(tams)||11,todas=pags.flat().filter(l=>l.txt);
   if(todas.reduce((s,l)=>s+l.txt.length,0)<200)throw new Error('sintexto');
   const der=todas.filter(l=>Math.abs(l.t-base)<.6).map(l=>l.x1).sort((a,b)=>a-b),borde=der[Math.floor(der.length*.97)]||0;
   /* Palabras que el libro escribe con guion de verdad en mitad de línea */
   const conGuion=new Set();for(const l of todas)for(const w of l.txt.toLowerCase().match(/[\p{L}\d]+-[\p{L}\d]+/gu)||[])conGuion.add(w);
-  const tipo=l=>l.t>=base*1.6?'h1':l.t>=base*1.2?'h2':/^[•●▪◦‣]/.test(l.txt)?'li':/^\p{L}\.\s*\S/u.test(l.txt)&&l.it.find(i=>i.s.trim()).est.includes('b')?'ind':'p';
+  /* «Capítulo 3», «CAPÍTULO IV»... al mismo tamaño que el texto; si hay varios en una página, es el índice */
+  const RC=/^(Cap[ií]tulo|CAP[IÍ]TULO)\s+(\d+|[IVXLC]+\b|\p{Lu}\p{L}+)/u,cuCap={};for(const l of todas)if(RC.test(l.txt))cuCap[l.pag]=(cuCap[l.pag]||0)+1;
+  const esCap=l=>RC.test(l.txt)&&l.txt.length<60&&l.x1<borde*.85&&cuCap[l.pag]<3;
+  const tipo=l=>l.t>=base*1.6||esCap(l)?'h1':l.t>=base*1.2?'h2':/^[•●▪◦‣]/.test(l.txt)?'li':/^\p{L}\.\s*\S/u.test(l.txt)&&l.it.find(i=>i.s.trim()).est.includes('b')?'ind':'p';
   const bl=[];let ant=null;
   for(const pg of pags)for(const l of pg){
     if(l.img){bl.push({t:'img',p:pags.indexOf(pg)+1,src:l.img,w:l.w,h:l.h});ant=null;continue}
@@ -289,6 +306,82 @@ async function convierte(datos,nombre,avance){
   const id=doc.fingerprints?.[0]||nombre+N;doc.destroy();
   return{id,titulo:titulo||'Libro',pags:N,bl}}
 
+/* ---------- EPUB: un ZIP con páginas XHTML ---------- */
+async function abreZip(d){const v=new DataView(d.buffer,d.byteOffset,d.byteLength),F={},dec=new TextDecoder();
+  let f=d.length-22;while(f>=0&&v.getUint32(f,true)!==0x06054b50)f--;if(f<0)throw new Error('zip');
+  let p=v.getUint32(f+16,true);
+  for(let n=v.getUint16(f+10,true);n--;){const ln=v.getUint16(p+28,true);
+    F[dec.decode(d.subarray(p+46,p+46+ln))]={m:v.getUint16(p+10,true),t:v.getUint32(p+20,true),o:v.getUint32(p+42,true)};
+    p+=46+ln+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  const datos=async r=>{const e=F[r];if(!e)return null;const i=e.o+30+v.getUint16(e.o+26,true)+v.getUint16(e.o+28,true),c=d.subarray(i,i+e.t);
+    return e.m?new Uint8Array(await new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):c};
+  const texto=async r=>{const b=await datos(r);if(!b)return null;const cod=dec.decode(b.subarray(0,120)).match(/encoding=["']([\w-]+)/)?.[1];
+    try{return new TextDecoder(cod||'utf-8').decode(b)}catch{return dec.decode(b)}};
+  return{datos,texto}}
+const xml=(t,tipo='application/xml')=>{const d=new DOMParser().parseFromString(t,tipo);return tipo!=='text/html'&&d.getElementsByTagName('parsererror').length?new DOMParser().parseFromString(t,'text/html'):d};
+const todos=(n,l)=>[...n.getElementsByTagName('*')].filter(e=>e.localName===l);
+const ruta=(base,h)=>{const s=base.split('/').slice(0,-1);for(const x of h.split('#')[0].split('/'))x==='..'?s.pop():x&&x!=='.'&&s.push(x);let r=s.join('/');try{r=decodeURIComponent(r)}catch{}return r};
+const TIPOS={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml'};
+const BLOQUE=new Set('address article aside blockquote body center dd details div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section summary table tbody tfoot thead tr ul caption'.split(' '));
+
+async function convierteEpub(datos,nombre,avance){
+  const zip=await abreZip(datos),cif=await zip.texto('META-INF/encryption.xml');
+  if(cif&&todos(xml(cif),'EncryptedData').some(e=>!/font|obfus|RC$/i.test(todos(e,'EncryptionMethod')[0]?.getAttribute('Algorithm')||'')))throw new Error('drm');
+  const opfR=todos(xml(await zip.texto('META-INF/container.xml')),'rootfile')[0].getAttribute('full-path'),opf=xml(await zip.texto(opfR));
+  const man={};for(const i of todos(opf,'item'))man[i.getAttribute('id')]={r:ruta(opfR,i.getAttribute('href')),prop:i.getAttribute('properties')||''};
+  const meta=n=>todos(opf,n)[0]?.textContent.trim(),orden=todos(opf,'itemref').map(i=>man[i.getAttribute('idref')]).filter(Boolean);
+  /* Índice del EPUB: solo hace falta si los capítulos no llevan títulos en el texto */
+  const nav=Object.values(man).find(m=>/\bnav\b/.test(m.prop)),ncx=Object.values(man).find(m=>/\.ncx$/i.test(m.r)),indice={};
+  if(nav){const t=await zip.texto(nav.r);if(t)for(const a of todos(todos(xml(t),'nav')[0]||xml(t),'a'))if(a.getAttribute('href'))indice[ruta(nav.r,a.getAttribute('href'))]??=a.textContent.trim()}
+  else if(ncx){const t=await zip.texto(ncx.r);if(t)for(const a of todos(xml(t),'navPoint')){const c=todos(a,'content')[0]?.getAttribute('src');if(c)indice[ruta(ncx.r,c)]??=todos(a,'text')[0]?.textContent.trim()}}
+  const imgs={},imagen=async r=>{if(r in imgs)return imgs[r];const b=await zip.datos(r),tp=TIPOS[r.split('.').pop().toLowerCase()];if(!b||!tp)return imgs[r]=null;
+    const src=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(new Blob([b],{type:tp}))}),m=new Image();
+    const ok=await new Promise(k=>{m.onload=()=>k(1);m.onerror=()=>k(0);m.src=src});return imgs[r]=ok?{src,w:m.naturalWidth||600,h:m.naturalHeight||600}:null};
+  const bl=[],anclas={};let r=[],ids=[],vineta='',niv=0,pal=0;
+  const cierra=(pre)=>{
+    if(!pre){for(const x of r)x[0]=x[0].replace(/[ \t\r\f\u000b]*\n[ \t\r\f]*/g,'\n')}
+    while(r.length&&!r[0][0].trimStart())r.shift();while(r.length&&!r.at(-1)[0].trimEnd())r.pop();
+    if(r.length){r[0][0]=r[0][0].trimStart();r.at(-1)[0]=r.at(-1)[0].trimEnd();
+      if(!pre)for(let i=1;i<r.length;i++)if(/\s$/.test(r[i-1][0]))r[i][0]=r[i][0].replace(/^ +/,'');
+      if(niv)for(const x of r)x[0]=x[0].replace(/\n/g,' ');
+      const b={t:niv?'h':'p',r,p:1+Math.floor(pal/250)};if(niv)b.niv=niv;
+      if(vineta){r.unshift([vineta,'']);if(vineta==='• ')b.t='li';vineta=''}
+      pal+=r.map(x=>x[0]).join('').split(/\s+/).length;bl.push(b);for(const i of ids)anclas[i]=b;ids=[]}
+    r=[]};
+  const mete=(t,est,en)=>{const u=r.at(-1);if(u&&u[1]===est&&u[2]===en)u[0]+=t;else r.push(en?[t,est,en]:[t,est])};
+  const anda=async(n,doc,est,en,pre)=>{
+    if(n.nodeType===3||n.nodeType===4){const t=pre?n.data:n.data.replace(/[ \t\r\n\f]+/g,' ');if(t.trim()||r.length)mete(t,est,en);return}
+    if(n.nodeType!==1)return;const L=n.localName.toLowerCase(),cl=n.getAttribute('class')||'';
+    if(/^(script|style|head|title|template|audio|video|iframe)$/.test(L)||n.hasAttribute('hidden')||/\bpage-?(num|no|break)\w*\b/i.test(cl)||/pagebreak/.test(n.getAttribute('epub:type')||n.getAttribute('role')||''))return;
+    const esB=BLOQUE.has(L),id=n.getAttribute('id')||(L==='a'&&n.getAttribute('name'));if(esB)cierra(pre);if(id)ids.push(doc+'#'+id);
+    if(L==='br')return void mete('\n',est,en);
+    if(L==='hr'){bl.push({t:'hr',p:1+Math.floor(pal/250)});return}
+    if(L==='img'||L==='image'){const h=n.getAttribute('src')||n.getAttribute('href')||n.getAttribute('xlink:href');if(h&&!/^(https?|data):/.test(h)){const f=ruta(doc,h),m=await imagen(f);
+      if(m&&(m.w>60||m.h>60)){const ne=niv;cierra(pre);niv=ne;const b={t:'img',p:1+Math.floor(pal/250),f,alt:n.getAttribute('alt')||'',...m};bl.push(b);for(const i of ids)anclas[i]=b;ids=[]}
+      else if(n.getAttribute('alt'))mete(n.getAttribute('alt'),est,en)}return}
+    if(L==='li')vineta=n.parentNode.localName==='ol'?([...n.parentNode.children].indexOf(n)+(+n.parentNode.getAttribute('start')||1))+'. ':'• ';
+    if((L==='td'||L==='th')&&r.length)mete('  ',est,en);
+    if(L==='em'||L==='i'||L==='cite')est=est.replace('i','')+'i';if(L==='b'||L==='strong'||L==='th')est='b'+est.replace('b','');
+    if(L==='a'){const h=n.getAttribute('href');if(h&&!/^[a-z]+:/i.test(h))en=(h[0]==='#'?doc:ruta(doc,h))+(h.includes('#')?'#'+h.split('#')[1]:'')}
+    const nv=/^h[1-6]$/.test(L)?+L[1]:0,antes=niv;if(nv)niv=nv;
+    for(const c of[...n.childNodes])await anda(c,doc,est,en,pre||L==='pre');
+    if(esB)cierra(pre||L==='pre');if(nv)niv=antes;if(L==='li')vineta=''};
+  for(let k=0;k<orden.length;k++){const doc=orden[k].r,t=await zip.texto(doc);avance((k+1)/orden.length);if(!t)continue;
+    const D=xml(t,'application/xhtml+xml'),desde=bl.length;ids.push(doc);await anda(todos(D,'body')[0]||D.documentElement,doc,'','',false);
+    if(indice[doc]&&bl[desde])bl[desde].ind=indice[doc]}
+  if(bl.reduce((s,b)=>s+(b.r?b.r.length:0),0)<3)throw new Error('sintexto');
+  /* Qué nivel de título es «capítulo»: el más alto; si solo aparece una vez es el título del libro y cuenta también el siguiente */
+  const cu={};for(const b of bl)if(b.niv)cu[b.niv]=(cu[b.niv]||0)+1;const nvs=Object.keys(cu).map(Number).sort();let tope=nvs[0]||0;
+  for(const n of nvs){tope=n;if(cu[n]>2)break}
+  for(const b of bl)if(b.t==='h')b.t=b.niv<=tope?'h1':'h2';
+  if(bl.filter(b=>b.t==='h1').length<2)for(const b of bl)if(b.ind)b.cp=b.ind;
+  const tapaId=todos(opf,'meta').find(m=>m.getAttribute('name')==='cover')?.getAttribute('content'),tapa=Object.values(man).find(m=>/cover-image/.test(m.prop))||man[tapaId];
+  if(tapa&&!bl.some(b=>b.f===tapa.r)){const m=await imagen(tapa.r);if(m)bl.unshift({t:'img',p:1,alt:'Portada',...m})}
+  const pos=new Map(bl.map((b,i)=>[b,i]));
+  for(const b of bl){if(b.r)for(const x of b.r)if(x[2]){const d=anclas[x[2]]||anclas[x[2].split('#')[0]];if(d)x[2]=pos.get(d);else x.length=2}delete b.ind;delete b.f;delete b.niv}
+  return{id:'epub:'+(meta('identifier')||nombre)+':'+datos.length,titulo:meta('title')||nombre.replace(/\.epub$/i,''),pags:1+Math.floor(pal/250),bl}}
+const abreArchivo=(d,n,a)=>d[0]===0x50&&d[1]===0x4b?convierteEpub(d,n,a):convierte(d,n,a);
+
 /* ---------- Lectura ---------- */
 let libro=null,els=[],caps=[],palabras=[],ancla={i:0,f:0},quieto=0,timer=0;
 const txt=b=>b.r?b.r.map(x=>x[0]).join(''):'';
@@ -299,18 +392,20 @@ function pinta(){
   const T=$('texto'),fr=document.createDocumentFragment();T.textContent='';palabras=[0];
   const cab={};libro.bl.forEach((b,i)=>{if(b.t==='h1'||b.t==='h2')cab[clave(txt(b))]??=i});
   libro.bl.forEach((b,i)=>{let e;
-    if(b.t==='img'){e=document.createElement('figure');const m=new Image(b.w,b.h);m.alt='Ilustración de la página '+b.p;m.src=b.src;e.append(m)}
+    if(b.t==='img'){e=document.createElement('figure');const m=new Image(b.w,b.h);m.alt=b.alt||'Ilustración de la página '+b.p;m.src=b.src;e.style.maxWidth=b.w+'px';e.append(m)}
+    else if(b.t==='hr')e=document.createElement('hr');
     else{e=document.createElement({h1:'h2',h2:'h3'}[b.t]||'p');let dest=e;
       if(b.t==='li')e.className='li';if(b.cap)e.className='cap';
       if(b.t==='ind'){e.className='ind n'+b.n;const j=cab[clave(txt(b).replace(/^\p{L}\.\s*/u,''))];
         if(j!==undefined){dest=document.createElement('a');dest.href='#b'+j;dest.onclick=v=>{v.preventDefault();v.stopPropagation();salta(j)};e.append(dest)}}
       const r=b.r.map(x=>[...x]);
       if(b.t==='li'){const s=document.createElement('span');s.textContent=r[0][0][0];dest.append(s);r[0][0]=r[0][0].slice(1).trimStart();const k=r.find(x=>x[0]);if(k)k[0]=k[0].trimStart()}
-      for(const[s,est]of r){let n=document.createTextNode(s);if(est.includes('i')){const k=document.createElement('em');k.append(n);n=k}
-        if(est.includes('b')&&b.t[0]!=='h'){const k=document.createElement('strong');k.append(n);n=k}dest.append(n)}}
+      for(const[s,est,en]of r){let n=document.createTextNode(s);if(est.includes('i')){const k=document.createElement('em');k.append(n);n=k}
+        if(est.includes('b')&&b.t[0]!=='h'){const k=document.createElement('strong');k.append(n);n=k}
+        if(en!==undefined&&libro.bl[en]){const k=document.createElement('a');k.href='#b'+en;k.onclick=v=>{v.preventDefault();v.stopPropagation();salta(en,1)};k.append(n);n=k}dest.append(n)}}
     fr.append(e);palabras.push(palabras[i]+(b.r?txt(b).split(/\s+/).length:0))});
   T.append(fr);els=[...T.children];
-  caps=[];libro.bl.forEach((b,i)=>{if(b.t==='h1')caps.push({i,s:txt(b),sub:[]});else if(b.t==='h2')caps.length?caps.at(-1).sub.push({i,s:txt(b)}):caps.push({i,s:txt(b),sub:[]})});
+  caps=[];libro.bl.forEach((b,i)=>{if(b.t==='h1'||b.cp)caps.push({i,s:b.cp||txt(b),sub:[]});else if(b.t==='h2')caps.length?caps.at(-1).sub.push({i,s:txt(b)}):caps.push({i,s:txt(b),sub:[]})});
   if(caps.length<2){caps=[];let u=-99;libro.bl.forEach((b,i)=>{if(b.p-u>=10){u=b.p;caps.push({i,s:'Página '+b.p,sub:[]})}})}
   if(caps[0].i>0)caps.unshift({i:0,s:'Inicio',sub:[]})}
 
@@ -394,15 +489,15 @@ function casa(){guarda();suelta();libro=null;$('texto').textContent='';els=[];$(
       try{await bd('readwrite',o=>o.delete(m.id))}catch{}pon('lista',lee('lista',[]).filter(q=>q.id!==m.id));casa()};
     d.append(a,x);return d}))}
 async function trae(id){let l;try{l=await bd('readonly',o=>o.get(id))}catch{}
-  if(l)abre(l);else{casa();$('aviso').textContent='El navegador borró la copia del libro. Elige el PDF otra vez y seguirás donde ibas.'}}
+  if(l)abre(l);else{casa();$('aviso').textContent='El navegador borró la copia del libro. Elige el archivo otra vez y seguirás donde ibas.'}}
 
 $('elegir').onclick=()=>$('archivo').click();
 async function recibe(f){if(!f)return;const A=$('aviso'),B=$('barraCarga');$('elegir').disabled=true;B.hidden=false;B.firstChild.style.width='2%';A.textContent='Preparando el libro…';
-  try{const l=await convierte(new Uint8Array(await f.arrayBuffer()),f.name,p=>{B.firstChild.style.width=p*100+'%';A.textContent=`Preparando el libro… ${Math.round(p*100)} %`});
+  try{const l=await abreArchivo(new Uint8Array(await f.arrayBuffer()),f.name,p=>{B.firstChild.style.width=p*100+'%';A.textContent=`Preparando el libro… ${Math.round(p*100)} %`});
     let ok=true;try{await bd('readwrite',o=>o.put(l));navigator.storage?.persist?.().catch(()=>{})}catch{ok=false}
     if(ok)pon('lista',[{id:l.id,titulo:l.titulo},...lee('lista',[]).filter(m=>m.id!==l.id)]);
     A.textContent='El libro se queda en este dispositivo: no se sube a ningún sitio.';abre(l)
-  }catch(e){console.error(e);A.textContent=e.message==='sintexto'?'Este PDF está escaneado como imágenes y no contiene texto que se pueda agrandar.':e.message==='red'?'Hace falta conexión la primera vez que abres un PDF. Inténtalo de nuevo.':e.name==='PasswordException'?'Este PDF está protegido con contraseña.':'No he podido abrir ese archivo. Comprueba que sea un PDF.'}
+  }catch(e){console.error(e);A.textContent=e.message==='sintexto'?'Este PDF está escaneado como imágenes y no contiene texto que se pueda agrandar.':e.message==='red'?'Hace falta conexión la primera vez que abres un PDF. Inténtalo de nuevo.':e.name==='PasswordException'?'Este PDF está protegido con contraseña.':e.message==='drm'?'Este EPUB tiene protección anticopia (DRM) y solo se abre en la app de la tienda donde se compró.':'No he podido abrir ese archivo. Comprueba que sea un PDF o un EPUB.'}
   $('elegir').disabled=false;B.hidden=true;$('archivo').value=''}
 $('archivo').onchange=e=>recibe(e.target.files[0]);
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!$('inicio').hidden)recibe(e.dataTransfer.files[0])});
