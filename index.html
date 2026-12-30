@@ -5,7 +5,7 @@
 <title>Lector de bolsillo</title>
 <meta name="claude:search" content="Lector de libros en PDF y EPUB para el móvil, en español. Se elige un archivo del propio dispositivo y la página lo convierte en texto grande y fluido, con capítulos, tamaño de letra, modo claro, sepia y oscuro, biblioteca por carpetas cuando se aloja en GitHub Pages, búsqueda, marcadores y posición de lectura guardada. Incluye un marcapasos que baja renglón a renglón a las palabras por minuto elegidas y una guía vertical central para lectura rápida. Portada roja y pantalla de lectura limpia, parecida a un lector de ebooks o EPUB.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#1b1a19;--soft:#66615c;--line:#e4e0db;--panel:#f4f2ef;--accent:#c8170d;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
@@ -51,6 +51,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 #nube summary{padding:14px 16px;min-height:50px;font-weight:700;cursor:pointer}#nube summary span{font-weight:400;color:#66615c}
 #nube details button{display:block;width:100%;text-align:left;padding:11px 16px;min-height:48px;border-top:1px solid #e4e0db;overflow-wrap:anywhere}#nube small{display:block;font-size:14px;color:#66615c}
 #nube button:disabled{opacity:.5}#filtro{width:100%;height:48px;border:0;border-radius:12px;padding:0 16px;font-size:16px;background:#fff;color:#1b1a19}
+#copia{margin-top:22px}#copia>summary{min-height:48px;padding:12px 2px;font-weight:700;cursor:pointer}#inicio #copia p{margin:0 0 12px;font-size:15px}
+#copia div{display:flex;gap:8px}#copia button{flex:1;min-height:50px;border-radius:14px;background:#fff;color:#1b1a19;font-weight:700;padding:6px 10px}#inicio #copia #copiaAviso{margin:12px 0 0;font-weight:600}
 .filas .quitar{width:68px;flex:none;font-size:14px;color:#a3140b}
 </style>
 <main id="inicio">
@@ -68,6 +70,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
     <div id="barraCarga" hidden><i></i></div>
     <p id="aviso" role="status">El libro se queda en este dispositivo: no se sube a ningún sitio.</p>
     <div id="nube" hidden><h2>Biblioteca de GitHub</h2><p id="nubeAviso"></p><input id="filtro" type="search" placeholder="Filtrar por título o carpeta" aria-label="Filtrar por título o carpeta" autocomplete="off" hidden><div id="estantes"></div></div>
+    <details id="copia"><summary>Copia de seguridad</summary>
+      <p>Guarda en un archivo tu posición, marcadores, libros terminados y ajustes. No incluye los libros: los de GitHub se vuelven a descargar y los demás se eligen otra vez.</p>
+      <div><button id="exporta">Guardar copia</button><button id="importa">Recuperar copia</button></div>
+      <input id="archivoCopia" type="file" accept="application/json,.json" hidden><p id="copiaAviso" role="status"></p></details>
   </section>
 </main>
 
@@ -403,6 +409,25 @@ async function convierteEpub(datos,nombre,avance){
   return{id:'epub:'+(meta('identifier')||nombre)+':'+datos.length,titulo:meta('title')||nombre.replace(/\.epub$/i,''),pags:1+Math.floor(pal/250),bl}}
 const abreArchivo=(d,n,a)=>d[0]===0x50&&d[1]===0x4b?convierteEpub(d,n,a):convierte(d,n,a);
 
+/* ---------- Párrafos gigantes ----------
+   Hay EPUB que meten un capítulo entero en un párrafo, con saltos de línea. Aquí se parte en párrafos de verdad.
+   Posición y marcadores guardan el número de bloque: l.mapa recuerda los cortes y alDia() traduce los de la numeración vieja (sin v:2). */
+function trocea(l){if(l.v===2)return false;const sal=[],nuevo=[];l.mapa=[];
+  l.bl.forEach((b,i)=>{nuevo[i]=sal.length;const s=b.t==='p'&&b.r?txt(b):'',L=s.split('\n').filter(x=>x.trim()),n=s.split(/\s+/).length;
+    if(n<=150||L.length<2||n/L.length<12)return sal.push(b); /* renglones cortos: es un poema, se queda junto */
+    const pt=[[]];for(const[t,...x]of b.r)t.split('\n').forEach((c,j)=>{if(j)pt.push([]);if(c)pt.at(-1).push([c,...x])});
+    const pesos=[],sig=l.bl[i+1]?.p??l.pags;let pal=0;
+    for(const r of pt){const c=r.map(x=>x[0]).join('');if(!c.trim())continue;
+      while(!r[0][0].trim())r.shift();while(!r.at(-1)[0].trim())r.pop();r[0][0]=r[0][0].trimStart();r.at(-1)[0]=r.at(-1)[0].trimEnd();
+      sal.push({...(pesos.length?{t:'p'}:b),r,p:Math.max(b.p,Math.min(sig,b.p+Math.floor(pal/250)))});pal+=c.trim().split(/\s+/).length;pesos.push(c.length+15)}
+    l.mapa.push([i,pesos])});
+  for(const b of sal)if(b.r)for(const x of b.r)if(x[2]!==undefined)x[2]=nuevo[x[2]];
+  l.bl=sal;l.v=2;return true}
+function alDia(l){const M=l.mapa||[];
+  const pasa=(i,f)=>{let d=0;for(const[j,w]of M){if(j<i)d+=w.length-1;else if(j===i){let q=f*w.reduce((a,b)=>a+b,0),k=0;while(k<w.length-1&&q>=w[k])q-=w[k++];return[i+d+k,Math.min(1,q/w[k])]}}return[i+d,f]};
+  const p=lee('pos:'+l.id,null);if(p&&!p.v){[p.i,p.f]=pasa(p.i,p.f);if(p.mb>=0)[p.mb,p.mf]=pasa(p.mb,p.mf);pon('pos:'+l.id,{...p,v:2})}
+  const m=lee('marcas:'+l.id,[]);if(m.some(x=>!x.v))pon('marcas:'+l.id,m.map(x=>x.v?x:{i:pasa(x.i,0)[0],v:2}))}
+
 /* ---------- Lectura ---------- */
 let libro=null,els=[],caps=[],palabras=[],ancla={i:0,f:0},quieto=0,timer=0;
 const txt=b=>b.r?b.r.map(x=>x[0]).join(''):'';
@@ -437,7 +462,7 @@ function coloca(){const e=els[ancla.i];if(!e)return;quieto=performance.now()+250
 const capDe=i=>{let k=0;caps.forEach((c,j)=>{if(c.i<=i)k=j});return k};
 function salta(i,marca){document.querySelectorAll('dialog[open]').forEach(d=>d.close());suelta();ancla={i,f:0};coloca();guarda();estado();
   if(marca){els[i].classList.add('marca');setTimeout(()=>els[i]?.classList.remove('marca'),2500)}}
-function guarda(){if(!libro||$('lector').hidden)return;pon('pos:'+libro.id,{...ancla,pct:pct(),...(mp.b>=0&&{mb:mp.b,mf:mp.k/mp.L.length})})}
+function guarda(){if(!libro||$('lector').hidden)return;pon('pos:'+libro.id,{...ancla,v:2,pct:pct(),...(mp.b>=0&&{mb:mp.b,mf:mp.k/mp.L.length})})}
 const pct=()=>{const fin=scrollY+innerHeight>=raiz.scrollHeight-4;const t=palabras.at(-1)||1,i=ancla.i;return fin?100:Math.min(99,Math.floor(100*(palabras[i]+(palabras[i+1]-palabras[i])*ancla.f)/t))};
 function estado(){const k=capDe(ancla.i),fin=caps[k+1]?.i??els.length,p=pct(),min=Math.ceil((palabras[fin]-palabras[ancla.i])/(aj.pacer==='si'?aj.ppm:220));
   $('donde').textContent=caps[k].s;$('estado').textContent=`${p} % · pág. ${libro.bl[ancla.i].p} de ${libro.pags} · ${min} min`;$('estado').title='Minutos que faltan del capítulo';
@@ -500,7 +525,9 @@ for(const x of['wheel','touchmove'])addEventListener(x,()=>pausa(),{passive:true
 addEventListener('keydown',e=>{if(!libro||aj.pacer!=='si'||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key===' '&&!e.target.closest('button,input,a')){e.preventDefault();mp.va?pausa():arranca()}else if(e.key==='+')velocidad(aj.ppm+25);else if(e.key==='-')velocidad(aj.ppm-25)});
 
-function abre(l){suelta();libro=l;pinta();$('inicio').hidden=true;$('lector').hidden=false;verFinal();document.body.classList.remove('fuera');pon('ultimo',l.id);
+function abre(l){suelta();if(trocea(l))bd('readwrite',o=>o.put(l)).catch(()=>{});alDia(l);
+  const Q=lee('lista',[]),yo=Q.find(m=>m.id===l.id);if(yo&&Q[0]!==yo)pon('lista',[yo,...Q.filter(m=>m!==yo)]); /* el último abierto, primero */
+  libro=l;pinta();$('inicio').hidden=true;$('lector').hidden=false;verFinal();document.body.classList.remove('fuera');pon('ultimo',l.id);
   const p=lee('pos:'+l.id,null);ancla=p&&p.i<els.length?{i:p.i,f:p.f}:{i:0,f:0};coloca();if(p?.mb<els.length){ve(p.mb,0);mp.k=Math.min(mp.L.length-1,Math.round(p.mf*mp.L.length));franja()}estado();
   const y=scrollY;document.fonts?.ready.then(()=>{if(libro===l&&Math.abs(scrollY-y)<40&&!mp.va){columna();coloca();remide();estado()}})}
 function verFinal(){const x=lee('fin',{})[libro.id],n=Object.keys(lee('fin',{})).length;
@@ -524,11 +551,13 @@ function verLibros(){const F=lee('fin',{}),L=lee('lista',[]),T=Object.entries(F)
   const y=hoy()[0],e=T.filter(m=>m.f[0]===y).length;$('nT').textContent=T.length;$('tT').textContent=T.length===1?'libro terminado':'libros terminados';$('nL').textContent=ley.length;
   $('cuenta').hidden=!T.length&&!ley.length;$('cajaHechos').hidden=!T.length;$('sH').textContent=` · ${e} este año`}
 async function trae(id){let l;try{l=await bd('readonly',o=>o.get(id))}catch{}
-  if(l)abre(l);else{casa();$('aviso').textContent='El navegador borró la copia del libro. Elige el archivo otra vez y seguirás donde ibas.'}}
+  if(l)return abre(l);casa();const nb=lee('nube',{}),f=(lee('catalogo',null)||[]).find(f=>nb[f.path]?.id===id);
+  if(f&&dueno)return descarga(f); /* está en GitHub: se baja otra vez y sigue donde iba */
+  $('aviso').textContent='Este libro ya no está guardado en este dispositivo. Elige el archivo otra vez y seguirás donde ibas.';$('aviso').scrollIntoView({block:'center'})}
 
 $('elegir').onclick=()=>$('archivo').click();
 async function recibe(f,nube){if(!f)return;const A=$('aviso'),B=$('barraCarga');$('elegir').disabled=true;B.hidden=false;B.firstChild.style.width='2%';A.textContent='Preparando el libro…';
-  try{const l=await abreArchivo(new Uint8Array(await f.arrayBuffer()),f.name,p=>{B.firstChild.style.width=p*100+'%';A.textContent=`Preparando el libro… ${Math.round(p*100)} %`});
+  try{const l=await abreArchivo(new Uint8Array(await f.arrayBuffer()),f.name,p=>{B.firstChild.style.width=p*100+'%';A.textContent=`Preparando el libro… ${Math.round(p*100)} %`});trocea(l);
     let ok=true;try{await bd('readwrite',o=>o.put(l));navigator.storage?.persist?.().catch(()=>{})}catch{ok=false}
     if(ok&&nube)pon('nube',{...lee('nube',{}),[nube.path]:{sha:nube.sha,id:l.id}});
     if(ok)pon('lista',[{id:l.id,titulo:l.titulo},...lee('lista',[]).filter(m=>m.id!==l.id)]);
@@ -551,7 +580,7 @@ function verNube(){const cat=lee('catalogo',null),N=$('nube');N.hidden=!dueno;$(
 async function pideNube(){if(!dueno)return;try{const x=await fetch(`https://api.github.com/repos/${dueno}/${repo}/git/trees/HEAD?recursive=1`,{cache:'no-cache'});if(!x.ok)throw new Error(x.status);
     pon('catalogo',(await x.json()).tree.filter(f=>f.type==='blob'&&/^libros\/.+\.(pdf|epub)$/i.test(f.path)).map(({path,sha,size})=>({path,sha,size})));if(!$('inicio').hidden)verNube()}
   catch{if(!$('inicio').hidden)$('nubeAviso').textContent=lee('catalogo',null)?'No he podido actualizar la lista; esta es la última que vi.':'No he podido leer tu repositorio. Comprueba la conexión y vuelve a entrar en unos minutos.'}}
-async function descarga(f){const A=$('aviso'),B=$('barraCarga'),bs=[...document.querySelectorAll('#nube button,#elegir')];bs.forEach(b=>b.disabled=true);B.hidden=false;B.firstChild.style.width='0';A.textContent='Descargando…';A.scrollIntoView({block:'center'});
+async function descarga(f){if($('elegir').disabled)return;const A=$('aviso'),B=$('barraCarga'),bs=[...document.querySelectorAll('#nube button,#elegir')];bs.forEach(b=>b.disabled=true);B.hidden=false;B.firstChild.style.width='0';A.textContent='Descargando…';A.scrollIntoView({block:'center'});
   try{let x=await fetch(RAIZ+codif(f.path)).catch(()=>null);if(!x?.ok)x=await fetch(`https://raw.githubusercontent.com/${dueno}/${repo}/HEAD/${codif(f.path)}`); /* recién subido: Pages tarda un par de minutos */
     if(!x.ok)throw new Error('http');const L=x.body.getReader(),tr=[];let n=0;for(;;){const{done,value}=await L.read();if(done)break;tr.push(value);n+=value.length;const p=Math.min(100,Math.round(n/f.size*100));B.firstChild.style.width=p+'%';A.textContent=`Descargando… ${p} %`}
     await recibe(new File(tr,f.path.split('/').pop()),f)}
@@ -561,6 +590,34 @@ $('filtro').oninput=verNube;
 
 $('archivo').onchange=e=>recibe(e.target.files[0]);
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!$('inicio').hidden)recibe(e.dataTransfer.files[0])});
+
+/* ---------- Copia de seguridad ---------- */
+$('exporta').onclick=async()=>{const A=$('copiaAviso'),datos={};
+  for(const k of['lista','fin','nube','ajustes']){const v=lee(k,null);if(v)datos[k]=v}
+  const ks=new Set(Object.keys(mem));try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('lector:'))ks.add(k.slice(7))}}catch{}
+  for(const k of ks)if(/^(pos|marcas):/.test(k)){const v=lee(k,null);if(v)datos[k]=v}
+  const h=hoy(),f=new File([JSON.stringify({app:'lector-de-bolsillo',copia:1,fecha:h,datos})],`lector-copia-${h[0]}-${String(h[1]).padStart(2,'0')}-${String(h[2]).padStart(2,'0')}.json`,{type:'application/json'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});A.textContent='Copia lista. Comprueba que quedó donde la guardaste.';return}catch(e){if(e.name==='AbortError'){A.textContent='No se guardó la copia.';return}}
+  const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);A.textContent='Copia descargada: '+f.name};
+$('importa').onclick=()=>$('archivoCopia').click();
+$('archivoCopia').onchange=async e=>{const f=e.target.files[0],A=$('copiaAviso');if(!f)return;
+  try{const x=JSON.parse(await f.text());if(x?.app!=='lector-de-bolsillo'||x.copia!==1||!x.datos)throw new Error('formato');const n=recupera(x.datos);
+    verLibros();verNube();aplica();A.textContent=`Copia recuperada: ${n} libro${n===1?'':'s'}. Lo que ya tenías aquí se conserva.`}
+  catch(err){console.error(err);A.textContent='Ese archivo no es una copia de este lector. No se ha cambiado nada.'}
+  e.target.value=''};
+/* Suma la copia a lo que hay: no borra nada y, si un libro está en los dos sitios, vale la posición más avanzada */
+function recupera(D){const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},num=(...v)=>v.every(n=>Number.isFinite(n)&&n>=0),T=s=>typeof s==='string';
+  const L=lee('lista',[]),suya=(Array.isArray(D.lista)?D.lista:[]).filter(m=>T(m?.id)&&T(m.titulo)).map(({id,titulo})=>({id,titulo})),ids=new Set(suya.map(m=>m.id));
+  const F={},N={};for(const[k,v]of Object.entries(obj(D.fin)))if(T(v?.titulo)&&Array.isArray(v.f)&&v.f.length===3&&num(...v.f)){F[k]={titulo:v.titulo,f:v.f};ids.add(k)}
+  for(const[k,v]of Object.entries(obj(D.nube)))if(T(v?.sha)&&T(v.id))N[k]={sha:v.sha,id:v.id};
+  pon('lista',[...L,...suya.filter(m=>!L.some(q=>q.id===m.id))]);pon('fin',{...F,...lee('fin',{})});pon('nube',{...N,...lee('nube',{})});
+  for(const[k,v]of Object.entries(D)){
+    if(k.startsWith('pos:')&&num(v?.i,v?.f)){const y=lee(k,null),av=p=>num(p?.pct)?p.pct:0;
+      if(!y||av(v)>av(y)||av(v)===av(y)&&v.v===y.v&&v.i+v.f>y.i+y.f)pon(k,{i:v.i,f:v.f,pct:av(v),...(v.v===2&&{v:2}),...(num(v.mb,v.mf)&&{mb:v.mb,mf:v.mf})})}
+    else if(k.startsWith('marcas:')&&Array.isArray(v)){const y=lee(k,[]),s=v.filter(m=>num(m?.i)).map(m=>m.v===2?{i:m.i,v:2}:{i:m.i});
+      pon(k,[...y,...s.filter(m=>!y.some(q=>q.i===m.i&&q.v===m.v))].sort((a,b)=>a.i-b.i))}}
+  const A=obj(D.ajustes);for(const k of['fs','ppm','go','letras']){const[a,z]={fs:[14,40],ppm:[100,900],go:[4,70],letras:[0,60]}[k];if(num(A[k]))aj[k]=Math.max(a,Math.min(z,A[k]))}
+  document.querySelectorAll('.op').forEach(o=>{const k=o.dataset.k;if([...o.children].some(b=>b.dataset.v===A[k]))aj[k]=A[k]});pon('ajustes',aj);return ids.size}
 
 /* ---------- Paneles ---------- */
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.cerrar').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}});
@@ -572,7 +629,7 @@ function verCaps(){const k=capDe(ancla.i),M=marcas();
 $('bCap').onclick=$('donde').onclick=verCaps;
 $('bAnt').onclick=()=>{const k=capDe(ancla.i);salta(caps[ancla.i>caps[k].i||ancla.f>.5?k:Math.max(0,k-1)].i)};
 $('bSig').onclick=()=>{const c=caps[capDe(ancla.i)+1];if(c)salta(c.i)};
-$('bMar').onclick=()=>{const M=marcas(),i=ancla.i;pon('marcas:'+libro.id,M.some(m=>m.i===i)?M.filter(m=>m.i!==i):[...M,{i}].sort((a,b)=>a.i-b.i));estado()};
+$('bMar').onclick=()=>{const M=marcas(),i=ancla.i;pon('marcas:'+libro.id,M.some(m=>m.i===i)?M.filter(m=>m.i!==i):[...M,{i,v:2}].sort((a,b)=>a.i-b.i));estado()};
 $('bBus').onclick=()=>{$('dBus').showModal();$('q').focus()};
 $('q').oninput=()=>{const q=plano($('q').value.trim()),R=$('res');R.replaceChildren();if(q.length<2)return;let n=0;
   libro.bl.forEach((b,i)=>{const s=txt(b),p=plano(s).indexOf(q);if(p<0)return;if(n++<100)R.append(boton((p>40?'…':'')+s.slice(Math.max(0,p-40),p+80)+(s.length>p+80?'…':''),()=>salta(i,1),'','Página '+b.p))});
@@ -596,6 +653,8 @@ $('go').oninput=e=>cambia('go',+e.target.value);$('let').oninput=e=>cambia('letr
 $('fs').oninput=e=>cambia('fs',+e.target.value);$('menos').onclick=()=>cambia('fs',Math.max(14,aj.fs-1));$('mas').onclick=()=>cambia('fs',Math.min(40,aj.fs+1));
 $('bAj').onclick=()=>$('dAj').showModal();$('bLib').onclick=casa;
 aplica();const ult=lee('ultimo',null);ult?trae(ult):casa();
+/* Sin internet: sw.js guarda la página y las tipografías */
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
