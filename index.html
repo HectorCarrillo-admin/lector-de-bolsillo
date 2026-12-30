@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lector de bolsillo</title>
-<meta name="claude:search" content="Lector de libros en PDF y EPUB para el móvil, en español. Se elige un archivo del propio dispositivo y la página lo convierte en texto grande y fluido, con capítulos, tamaño de letra, modo claro, sepia y oscuro, búsqueda, marcadores y posición de lectura guardada. Incluye un marcapasos que baja renglón a renglón a las palabras por minuto elegidas y una guía vertical central para lectura rápida. Portada roja y pantalla de lectura limpia, parecida a un lector de ebooks o EPUB.">
+<meta name="claude:search" content="Lector de libros en PDF y EPUB para el móvil, en español. Se elige un archivo del propio dispositivo y la página lo convierte en texto grande y fluido, con capítulos, tamaño de letra, modo claro, sepia y oscuro, biblioteca por carpetas cuando se aloja en GitHub Pages, búsqueda, marcadores y posición de lectura guardada. Incluye un marcapasos que baja renglón a renglón a las palabras por minuto elegidas y una guía vertical central para lectura rápida. Portada roja y pantalla de lectura limpia, parecida a un lector de ebooks o EPUB.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
 <style>
@@ -39,11 +39,16 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 #libros{display:grid;gap:8px;margin:0 0 14px}
 #libros div{display:flex;background:#fff;color:#1b1a19;border-radius:14px}
 #libros .abrir{flex:1;text-align:left;padding:12px 16px;min-height:60px}#libros .abrir b{display:block;overflow-wrap:anywhere}#libros .abrir span{font-size:14px;color:#66615c}
+#nube{margin-top:26px}#nube h2{font-size:22px;margin:0 0 4px}#nube>p{margin:0 0 10px;font-size:15px}
+#nube details{background:#fff;color:#1b1a19;border-radius:14px;margin-top:8px;overflow:hidden}
+#nube summary{padding:14px 16px;min-height:50px;font-weight:700;cursor:pointer}#nube summary span{font-weight:400;color:#66615c}
+#nube details button{display:block;width:100%;text-align:left;padding:11px 16px;min-height:48px;border-top:1px solid #e4e0db;overflow-wrap:anywhere}#nube small{display:block;font-size:14px;color:#66615c}
+#nube button:disabled{opacity:.5}#filtro{width:100%;height:48px;border:0;border-radius:12px;padding:0 16px;font-size:16px;background:#fff;color:#1b1a19}
 #libros .quitar{width:80px;font-size:14px;color:#a3140b}
 </style>
 <main id="inicio">
   <header><h1>Tus libros, con letra que sí se lee</h1></header>
-  <div class="dibujo" aria-hidden="true">
+  <div class="dibujo" id="dibujo" aria-hidden="true">
     <div class="hoja"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="movil">La letra <b>crece</b> y tú solo lees.</div>
   </div>
@@ -53,6 +58,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
     <input id="archivo" type="file" accept="application/pdf,application/epub+zip,.pdf,.epub" hidden>
     <div id="barraCarga" hidden><i></i></div>
     <p id="aviso" role="status">El libro se queda en este dispositivo: no se sube a ningún sitio.</p>
+    <div id="nube" hidden><h2>Biblioteca de GitHub</h2><p id="nubeAviso"></p><input id="filtro" type="search" placeholder="Filtrar por título o carpeta" aria-label="Filtrar por título o carpeta" autocomplete="off" hidden><div id="estantes"></div></div>
   </section>
 </main>
 
@@ -487,18 +493,42 @@ function casa(){guarda();suelta();libro=null;$('texto').textContent='';els=[];$(
     a.className='abrir';b.textContent=m.titulo;s.textContent=`Seguir leyendo · ${lee('pos:'+m.id,{}).pct||0} %`;a.append(b,s);a.onclick=()=>trae(m.id);
     x.className='quitar';x.textContent='Quitar';x.onclick=async()=>{if(x.textContent==='Quitar'){x.textContent='¿Seguro?';return}
       try{await bd('readwrite',o=>o.delete(m.id))}catch{}pon('lista',lee('lista',[]).filter(q=>q.id!==m.id));casa()};
-    d.append(a,x);return d}))}
+    d.append(a,x);return d}));verNube();pideNube()}
 async function trae(id){let l;try{l=await bd('readonly',o=>o.get(id))}catch{}
   if(l)abre(l);else{casa();$('aviso').textContent='El navegador borró la copia del libro. Elige el archivo otra vez y seguirás donde ibas.'}}
 
 $('elegir').onclick=()=>$('archivo').click();
-async function recibe(f){if(!f)return;const A=$('aviso'),B=$('barraCarga');$('elegir').disabled=true;B.hidden=false;B.firstChild.style.width='2%';A.textContent='Preparando el libro…';
+async function recibe(f,nube){if(!f)return;const A=$('aviso'),B=$('barraCarga');$('elegir').disabled=true;B.hidden=false;B.firstChild.style.width='2%';A.textContent='Preparando el libro…';
   try{const l=await abreArchivo(new Uint8Array(await f.arrayBuffer()),f.name,p=>{B.firstChild.style.width=p*100+'%';A.textContent=`Preparando el libro… ${Math.round(p*100)} %`});
     let ok=true;try{await bd('readwrite',o=>o.put(l));navigator.storage?.persist?.().catch(()=>{})}catch{ok=false}
+    if(ok&&nube)pon('nube',{...lee('nube',{}),[nube.path]:{sha:nube.sha,id:l.id}});
     if(ok)pon('lista',[{id:l.id,titulo:l.titulo},...lee('lista',[]).filter(m=>m.id!==l.id)]);
     A.textContent='El libro se queda en este dispositivo: no se sube a ningún sitio.';abre(l)
   }catch(e){console.error(e);A.textContent=e.message==='sintexto'?'Este PDF está escaneado como imágenes y no contiene texto que se pueda agrandar.':e.message==='red'?'Hace falta conexión la primera vez que abres un PDF. Inténtalo de nuevo.':e.name==='PasswordException'?'Este PDF está protegido con contraseña.':e.message==='drm'?'Este EPUB tiene protección anticopia (DRM) y solo se abre en la app de la tienda donde se compró.':'No he podido abrir ese archivo. Comprueba que sea un PDF o un EPUB.'}
   $('elegir').disabled=false;B.hidden=true;$('archivo').value=''}
+/* ---------- Biblioteca en GitHub: carpeta «libros» del mismo repositorio ----------
+   La lista sale de la API pública de GitHub, así que basta con subir archivos; las subcarpetas son las categorías. */
+const [,dueno]=location.hostname.match(/^([\w-]+)\.github\.io$/i)||[],repo=dueno&&(location.pathname.match(/^\/([^/]+)\//)?.[1]||location.hostname);
+const RAIZ=location.pathname.startsWith('/'+repo+'/')?'/'+repo+'/':'/',codif=p=>p.split('/').map(encodeURIComponent).join('/');
+function verNube(){const cat=lee('catalogo',null),N=$('nube');N.hidden=!dueno;$('dibujo').hidden=!!(lee('lista',[]).length||cat?.length);if(!dueno)return;
+  $('nubeAviso').textContent=cat===null?'Buscando tus libros…':cat.length?'Toca un libro para descargarlo y abrirlo.':'Crea en tu repositorio una carpeta llamada «libros» y sube ahí tus PDF o EPUB.';
+  const q=plano($('filtro').value.trim()),lista=lee('lista',[]),nb=lee('nube',{}),gr={};$('filtro').hidden=(cat||[]).length<9;
+  for(const f of cat||[]){const p=f.path.split('/').slice(1),nom=p.pop().replace(/\.(pdf|epub)$/i,'').replace(/_/g,' '),c=p.join(' / ')||'Sin categoría';if(!q||plano(c+' '+nom).includes(q))(gr[c]??=[]).push({f,nom})}
+  const cs=Object.keys(gr).sort((a,b)=>(a==='Sin categoría')-(b==='Sin categoría')||a.localeCompare(b,'es')),abiertas=new Set([...document.querySelectorAll('#estantes details[open]')].map(d=>d.dataset.c));
+  $('estantes').replaceChildren(...cs.map(c=>{const d=document.createElement('details'),s=document.createElement('summary'),n=document.createElement('span');d.dataset.c=c;d.open=!!q||cs.length<3||abiertas.has(c);
+    n.textContent=' · '+gr[c].length;s.append(c,n);d.append(s,...gr[c].sort((a,b)=>a.nom.localeCompare(b.nom,'es',{numeric:true})).map(({f,nom})=>{const g=nb[f.path],listo=g?.sha===f.sha&&lista.some(m=>m.id===g.id);
+      return boton(nom,()=>listo?trae(g.id):descarga(f),'',`${f.path.split('.').pop().toUpperCase()} · ${(f.size/1048576).toFixed(1).replace('.',',')} MB${listo?` · ya descargado, ${lee('pos:'+g.id,{}).pct||0} % leído`:''}`)}));return d}))}
+async function pideNube(){if(!dueno)return;try{const x=await fetch(`https://api.github.com/repos/${dueno}/${repo}/git/trees/HEAD?recursive=1`,{cache:'no-cache'});if(!x.ok)throw new Error(x.status);
+    pon('catalogo',(await x.json()).tree.filter(f=>f.type==='blob'&&/^libros\/.+\.(pdf|epub)$/i.test(f.path)).map(({path,sha,size})=>({path,sha,size})));if(!$('inicio').hidden)verNube()}
+  catch{if(!$('inicio').hidden)$('nubeAviso').textContent=lee('catalogo',null)?'No he podido actualizar la lista; esta es la última que vi.':'No he podido leer tu repositorio. Comprueba la conexión y vuelve a entrar en unos minutos.'}}
+async function descarga(f){const A=$('aviso'),B=$('barraCarga'),bs=[...document.querySelectorAll('#nube button,#elegir')];bs.forEach(b=>b.disabled=true);B.hidden=false;B.firstChild.style.width='0';A.textContent='Descargando…';A.scrollIntoView({block:'center'});
+  try{let x=await fetch(RAIZ+codif(f.path)).catch(()=>null);if(!x?.ok)x=await fetch(`https://raw.githubusercontent.com/${dueno}/${repo}/HEAD/${codif(f.path)}`); /* recién subido: Pages tarda un par de minutos */
+    if(!x.ok)throw new Error('http');const L=x.body.getReader(),tr=[];let n=0;for(;;){const{done,value}=await L.read();if(done)break;tr.push(value);n+=value.length;const p=Math.min(100,Math.round(n/f.size*100));B.firstChild.style.width=p+'%';A.textContent=`Descargando… ${p} %`}
+    await recibe(new File(tr,f.path.split('/').pop()),f)}
+  catch(e){console.error(e);A.textContent='No he podido descargar el libro. Revisa la conexión e inténtalo de nuevo.';B.hidden=true}
+  bs.forEach(b=>b.disabled=false)}
+$('filtro').oninput=verNube;
+
 $('archivo').onchange=e=>recibe(e.target.files[0]);
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!$('inicio').hidden)recibe(e.dataTransfer.files[0])});
 
