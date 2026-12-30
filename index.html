@@ -36,24 +36,33 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 #inicio :focus-visible{outline-color:#fff}
 #aviso{min-height:1.4em;font-weight:600}
 #barraCarga{height:8px;background:#0003;border-radius:4px;margin-top:12px;overflow:hidden}#barraCarga i{display:block;height:100%;width:0;background:#fff}
-#libros{display:grid;gap:8px;margin:0 0 14px}
-#libros div{display:flex;background:#fff;color:#1b1a19;border-radius:14px}
-#libros .abrir{flex:1;text-align:left;padding:12px 16px;min-height:60px}#libros .abrir b{display:block;overflow-wrap:anywhere}#libros .abrir span{font-size:14px;color:#66615c}
+.filas{display:grid;gap:8px;margin:0 0 14px}
+.filas div{display:flex;background:#fff;color:#1b1a19;border-radius:14px}
+.filas .hecho{min-width:50px;flex:none;display:grid;place-items:center;font-size:14px;color:#a3140b;padding:0 6px}
+.hecho svg{width:28px;height:28px;fill:none;stroke:#8d8781;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hecho[aria-pressed=true] svg{stroke:#fff;fill:#1b1a19}
+.hecho:not([aria-pressed=true]) path{display:none}
+#inicio:has(#dibujo[hidden]){justify-content:flex-start}
+#cuenta{display:flex;gap:28px;margin-top:20px}#inicio #cuenta p{margin:0;display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.15}#cuenta b{font-size:44px;line-height:1;font-weight:800;font-stretch:75%}#cuenta span{max-width:6.5em}
+#cajaHechos{margin:0 0 14px}#cajaHechos>summary{min-height:48px;padding:12px 2px;font-weight:700;cursor:pointer}#cajaHechos>summary span{font-weight:400}
+#inicio::before{content:"";position:fixed;left:0;top:0;right:0;height:var(--st);max-width:none;background:#d81e14;z-index:3}
+.filas .abrir{flex:1;text-align:left;padding:12px 16px;min-height:60px}.filas .abrir b{display:block;overflow-wrap:anywhere}.filas .abrir span{font-size:14px;color:#66615c}
 #nube{margin-top:26px}#nube h2{font-size:22px;margin:0 0 4px}#nube>p{margin:0 0 10px;font-size:15px}
 #nube details{background:#fff;color:#1b1a19;border-radius:14px;margin-top:8px;overflow:hidden}
 #nube summary{padding:14px 16px;min-height:50px;font-weight:700;cursor:pointer}#nube summary span{font-weight:400;color:#66615c}
 #nube details button{display:block;width:100%;text-align:left;padding:11px 16px;min-height:48px;border-top:1px solid #e4e0db;overflow-wrap:anywhere}#nube small{display:block;font-size:14px;color:#66615c}
 #nube button:disabled{opacity:.5}#filtro{width:100%;height:48px;border:0;border-radius:12px;padding:0 16px;font-size:16px;background:#fff;color:#1b1a19}
-#libros .quitar{width:80px;font-size:14px;color:#a3140b}
+.filas .quitar{width:68px;flex:none;font-size:14px;color:#a3140b}
 </style>
 <main id="inicio">
-  <header><h1>Tus libros, con letra que sí se lee</h1></header>
+  <header><h1>Tus libros, con letra que sí se lee</h1>
+    <div id="cuenta" hidden><p><b id="nT"></b><span id="tT"></span></p><p><b id="nL"></b><span>en lectura</span></p></div></header>
   <div class="dibujo" id="dibujo" aria-hidden="true">
     <div class="hoja"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="movil">La letra <b>crece</b> y tú solo lees.</div>
   </div>
   <section>
-    <div id="libros"></div>
+    <div id="libros" class="filas"></div>
+    <details id="cajaHechos" hidden><summary>Terminados<span id="sH"></span></summary><div id="hechos" class="filas"></div></details>
     <button id="elegir">Elegir un PDF o EPUB</button>
     <input id="archivo" type="file" accept="application/pdf,application/epub+zip,.pdf,.epub" hidden>
     <div id="barraCarga" hidden><i></i></div>
@@ -75,7 +84,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 #estado{flex:1;text-align:center;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 #hilo{position:fixed;left:0;bottom:0;height:3px;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--accent);z-index:6}
 #texto{max-width:calc(var(--col,34em) + var(--mx)*2);touch-action:manipulation;margin:auto;font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;
-padding:calc(var(--st) + 76px) calc(var(--sr) + var(--mx)) calc(var(--sb) + 110px) calc(var(--sl) + var(--mx))}
+padding:calc(var(--st) + 76px) calc(var(--sr) + var(--mx)) 40px calc(var(--sl) + var(--mx))}
+#final{max-width:560px;margin:0 auto;padding:28px 24px calc(var(--sb) + 160px);text-align:center;border-top:1px solid var(--line)}
+#final h2{font-size:26px;margin:0 0 6px;text-wrap:balance}#final p{margin:0 0 18px;color:var(--soft)}#final button{display:block;width:100%;min-height:52px;border-radius:14px;font-weight:700;background:var(--panel);margin-top:10px}#final #fB:not(.ya){background:var(--accent);color:var(--bg)}
 #texto p{margin:0 0 .95em;white-space:pre-line}
 #texto a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:1px}
 #texto h2{font-size:1.65em;line-height:1.18;margin:3.2em 0 1.3em;padding-top:.7em;border-top:5px solid var(--accent);hyphens:none;-webkit-hyphens:none;text-wrap:balance}
@@ -110,6 +121,7 @@ padding:calc(var(--st) + 76px) calc(var(--sr) + var(--mx)) calc(var(--sb) + 110p
     <button class="ico" id="bAj" aria-label="Letra y colores" style="font:700 21px Literata,Georgia,serif">Aa</button>
   </div></nav>
   <article id="texto"></article>
+  <section id="final"><h2 id="fT"></h2><p id="fP"></p><button id="fB"></button><button id="fO">Elegir otro libro</button></section>
   <div class="barra" id="abajo"><div class="fila">
     <button class="ico" id="bAnt" aria-label="Capítulo anterior"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
     <div id="estado"></div>
@@ -473,7 +485,7 @@ async function luz(){try{const l=await navigator.wakeLock.request('screen');mp.v
 function tic(t){if(!mp.va)return;if(document.hidden||document.querySelector('dialog[open]'))return pausa();
   mp.w+=(mp.t?Math.min(250,t-mp.t):0)*aj.ppm/60000;mp.t=t;const l=mp.L[mp.k],w=l.img?aj.ppm/15:l.w; /* imagen: 4 segundos */
   if(mp.w>=w){const resto=l.img?0:mp.w-w;
-    if(mp.k<mp.L.length-1){mp.k++;franja()}else if(mp.b<els.length-1)ve(mp.b+1,0);else return pausa();
+    if(mp.k<mp.L.length-1){mp.k++;franja()}else if(mp.b<els.length-1)ve(mp.b+1,0);else{pausa();return $('final').scrollIntoView({block:'center',behavior:'smooth'})}
     mp.w=resto;sigue()}
   requestAnimationFrame(tic)}
 function velocidad(v){aj.ppm=Math.max(100,Math.min(900,v));pon('ajustes',aj);verVel();if(libro)estado()}
@@ -485,15 +497,29 @@ for(const x of['wheel','touchmove'])addEventListener(x,()=>pausa(),{passive:true
 addEventListener('keydown',e=>{if(!libro||aj.pacer!=='si'||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key===' '&&!e.target.closest('button,input,a')){e.preventDefault();mp.va?pausa():arranca()}else if(e.key==='+')velocidad(aj.ppm+25);else if(e.key==='-')velocidad(aj.ppm-25)});
 
-function abre(l){suelta();libro=l;pinta();$('inicio').hidden=true;$('lector').hidden=false;document.body.classList.remove('fuera');pon('ultimo',l.id);
+function abre(l){suelta();libro=l;pinta();$('inicio').hidden=true;$('lector').hidden=false;verFinal();document.body.classList.remove('fuera');pon('ultimo',l.id);
   const p=lee('pos:'+l.id,null);ancla=p&&p.i<els.length?{i:p.i,f:p.f}:{i:0,f:0};coloca();if(p?.mb<els.length){ve(p.mb,0);mp.k=Math.min(mp.L.length-1,Math.round(p.mf*mp.L.length));franja()}estado();
   const y=scrollY;document.fonts?.ready.then(()=>{if(libro===l&&Math.abs(scrollY-y)<40&&!mp.va){coloca();remide();estado()}})}
-function casa(){guarda();suelta();libro=null;$('texto').textContent='';els=[];$('lector').hidden=true;$('inicio').hidden=false;quita('ultimo');scrollTo(0,0);
-  $('libros').replaceChildren(...lee('lista',[]).map(m=>{const d=document.createElement('div'),a=document.createElement('button'),x=document.createElement('button'),b=document.createElement('b'),s=document.createElement('span');
-    a.className='abrir';b.textContent=m.titulo;s.textContent=`Seguir leyendo · ${lee('pos:'+m.id,{}).pct||0} %`;a.append(b,s);a.onclick=()=>trae(m.id);
-    x.className='quitar';x.textContent='Quitar';x.onclick=async()=>{if(x.textContent==='Quitar'){x.textContent='¿Seguro?';return}
+function verFinal(){const x=lee('fin',{})[libro.id],n=Object.keys(lee('fin',{})).length;
+  $('fT').textContent=x?'¡Libro terminado!':'Has llegado al final';$('fP').textContent=x?`Lo terminaste el ${fecha(x.f)}. Llevas ${n} libro${n>1?'s':''}.`:'Márcalo y se sumará a tu contador.';
+  $('fB').textContent=x?'Desmarcar':'Marcar como terminado';$('fB').classList.toggle('ya',!!x)}
+$('fB').onclick=()=>{termina(libro.id,libro.titulo,!lee('fin',{})[libro.id]);verFinal()};$('fO').onclick=()=>casa();
+function casa(){guarda();suelta();libro=null;$('texto').textContent='';els=[];$('lector').hidden=true;$('inicio').hidden=false;quita('ultimo');scrollTo(0,0);abiertas.clear();$('filtro').value='';verLibros();verNube();pideNube()}
+const hoy=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()]},fecha=f=>new Date(f[0],f[1]-1,f[2]).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
+function termina(id,titulo,si){const F=lee('fin',{});if(si)F[id]={titulo,f:hoy()};else delete F[id];pon('fin',F)}
+const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.3 3 3 6-6.3"/></svg>';
+function verLibros(){const F=lee('fin',{}),L=lee('lista',[]),T=Object.entries(F).map(([id,x])=>({id,...x})).sort((a,b)=>b.f[0]-a.f[0]||b.f[1]-a.f[1]||b.f[2]-a.f[2]),ley=L.filter(m=>!F[m.id]);
+  const fila=(m,x)=>{const d=document.createElement('div'),a=document.createElement('button'),z=document.createElement('button'),b=document.createElement('b'),s=document.createElement('span');
+    a.className='abrir';b.textContent=m.titulo;const hay=L.some(q=>q.id===m.id),c=document.createElement('button');
+    s.textContent=x?`Terminado el ${fecha(x.f)}`:`Seguir leyendo · ${lee('pos:'+m.id,{}).pct||0} %`;a.append(b,s);a.disabled=!hay;a.onclick=()=>trae(m.id);
+    c.className='hecho';c.innerHTML=CHK;c.setAttribute('aria-pressed',!!x);c.setAttribute('aria-label',(x?'Desmarcar como terminado: ':'Marcar como terminado: ')+m.titulo);
+    c.onclick=()=>{if(x&&!c.dataset.ok){c.dataset.ok=1;c.textContent='¿Desmarcar?';return}termina(m.id,m.titulo,!x);verLibros();verNube()};
+    z.className='quitar';z.textContent='Quitar';z.onclick=async()=>{if(z.textContent==='Quitar'){z.textContent='¿Seguro?';return}
       try{await bd('readwrite',o=>o.delete(m.id))}catch{}pon('lista',lee('lista',[]).filter(q=>q.id!==m.id));casa()};
-    d.append(a,x);return d}));verNube();pideNube()}
+    d.append(a,c);if(hay)d.append(z);return d};
+  $('libros').replaceChildren(...ley.map(m=>fila(m)));$('hechos').replaceChildren(...T.map(m=>fila(m,F[m.id])));
+  const y=hoy()[0],e=T.filter(m=>m.f[0]===y).length;$('nT').textContent=T.length;$('tT').textContent=T.length===1?'libro terminado':'libros terminados';$('nL').textContent=ley.length;
+  $('cuenta').hidden=!T.length&&!ley.length;$('cajaHechos').hidden=!T.length;$('sH').textContent=` · ${e} este año`}
 async function trae(id){let l;try{l=await bd('readonly',o=>o.get(id))}catch{}
   if(l)abre(l);else{casa();$('aviso').textContent='El navegador borró la copia del libro. Elige el archivo otra vez y seguirás donde ibas.'}}
 
@@ -510,14 +536,15 @@ async function recibe(f,nube){if(!f)return;const A=$('aviso'),B=$('barraCarga');
    La lista sale de la API pública de GitHub, así que basta con subir archivos; las subcarpetas son las categorías. */
 const [,dueno]=location.hostname.match(/^([\w-]+)\.github\.io$/i)||[],repo=dueno&&(location.pathname.match(/^\/([^/]+)\//)?.[1]||location.hostname);
 const RAIZ=location.pathname.startsWith('/'+repo+'/')?'/'+repo+'/':'/',codif=p=>p.split('/').map(encodeURIComponent).join('/');
+const abiertas=new Set(); /* carpetas que ha desplegado el lector; se cierran al volver de un libro */
 function verNube(){const cat=lee('catalogo',null),N=$('nube');N.hidden=!dueno;$('dibujo').hidden=!!(lee('lista',[]).length||cat?.length);if(!dueno)return;
   $('nubeAviso').textContent=cat===null?'Buscando tus libros…':cat.length?'Toca un libro para descargarlo y abrirlo.':'Crea en tu repositorio una carpeta llamada «libros» y sube ahí tus PDF o EPUB.';
-  const q=plano($('filtro').value.trim()),lista=lee('lista',[]),nb=lee('nube',{}),gr={};$('filtro').hidden=(cat||[]).length<9;
+  const q=plano($('filtro').value.trim()),lista=lee('lista',[]),nb=lee('nube',{}),F=lee('fin',{}),gr={};$('filtro').hidden=(cat||[]).length<9;
   for(const f of cat||[]){const p=f.path.split('/').slice(1),nom=p.pop().replace(/\.(pdf|epub)$/i,'').replace(/_/g,' '),c=p.join(' / ')||'Sin categoría';if(!q||plano(c+' '+nom).includes(q))(gr[c]??=[]).push({f,nom})}
-  const cs=Object.keys(gr).sort((a,b)=>(a==='Sin categoría')-(b==='Sin categoría')||a.localeCompare(b,'es')),abiertas=new Set([...document.querySelectorAll('#estantes details[open]')].map(d=>d.dataset.c));
-  $('estantes').replaceChildren(...cs.map(c=>{const d=document.createElement('details'),s=document.createElement('summary'),n=document.createElement('span');d.dataset.c=c;d.open=!!q||cs.length<3||abiertas.has(c);
-    n.textContent=' · '+gr[c].length;s.append(c,n);d.append(s,...gr[c].sort((a,b)=>a.nom.localeCompare(b.nom,'es',{numeric:true})).map(({f,nom})=>{const g=nb[f.path],listo=g?.sha===f.sha&&lista.some(m=>m.id===g.id);
-      return boton(nom,()=>listo?trae(g.id):descarga(f),'',`${f.path.split('.').pop().toUpperCase()} · ${(f.size/1048576).toFixed(1).replace('.',',')} MB${listo?` · ya descargado, ${lee('pos:'+g.id,{}).pct||0} % leído`:''}`)}));return d}))}
+  const cs=Object.keys(gr).sort((a,b)=>(a==='Sin categoría')-(b==='Sin categoría')||a.localeCompare(b,'es'));
+  $('estantes').replaceChildren(...cs.map(c=>{const d=document.createElement('details'),s=document.createElement('summary'),n=document.createElement('span');d.open=!!q||abiertas.has(c);s.onclick=()=>{if(!q)abiertas.has(c)?abiertas.delete(c):abiertas.add(c)};
+    const he=gr[c].filter(({f})=>F[nb[f.path]?.id]).length;n.textContent=' · '+gr[c].length+(he?` · ${he} terminado${he>1?'s':''}`:'');s.append(c,n);d.append(s,...gr[c].sort((a,b)=>a.nom.localeCompare(b.nom,'es',{numeric:true})).map(({f,nom})=>{const g=nb[f.path],listo=g?.sha===f.sha&&lista.some(m=>m.id===g.id);
+      return boton(nom,()=>listo?trae(g.id):descarga(f),'',`${f.path.split('.').pop().toUpperCase()} · ${(f.size/1048576).toFixed(1).replace('.',',')} MB${F[g?.id]?' · ✓ terminado':listo?` · leyendo, ${lee('pos:'+g.id,{}).pct||0} %`:''}`)}));return d}))}
 async function pideNube(){if(!dueno)return;try{const x=await fetch(`https://api.github.com/repos/${dueno}/${repo}/git/trees/HEAD?recursive=1`,{cache:'no-cache'});if(!x.ok)throw new Error(x.status);
     pon('catalogo',(await x.json()).tree.filter(f=>f.type==='blob'&&/^libros\/.+\.(pdf|epub)$/i.test(f.path)).map(({path,sha,size})=>({path,sha,size})));if(!$('inicio').hidden)verNube()}
   catch{if(!$('inicio').hidden)$('nubeAviso').textContent=lee('catalogo',null)?'No he podido actualizar la lista; esta es la última que vi.':'No he podido leer tu repositorio. Comprueba la conexión y vuelve a entrar en unos minutos.'}}
