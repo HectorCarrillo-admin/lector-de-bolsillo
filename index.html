@@ -100,11 +100,12 @@ padding:calc(var(--st) + 76px) calc(var(--sr) + var(--mx)) 40px calc(var(--sl) +
 #texto figure{margin:1.6em auto;background:#fff;border-radius:10px;overflow:hidden}#texto img{display:block;width:100%;height:auto}
 #texto .marca{background:color-mix(in srgb,var(--accent) 24%,transparent)}
 .just #texto p{text-align:justify}
+.centro #texto>*{text-align:center}.enteras #texto{hyphens:manual;-webkit-hyphens:manual}.centro #texto .cap::first-letter{float:none;font-size:inherit;padding:0}.centro #texto .li{padding:0}.centro #texto .li>span:first-child{position:static;margin-right:.35em}
 /* Marcapasos: franja que baja por renglones, guía central y mando flotante */
-#franja{position:absolute;left:0;top:0;z-index:2;pointer-events:none;border-radius:6px;background:color-mix(in srgb,var(--accent) 17%,transparent);transition:top .12s linear}
+#franja{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;border-radius:6px;background:color-mix(in srgb,var(--accent) 17%,transparent);transition:top .12s linear}
 .raya #franja{background:none;border-radius:0;border-bottom:3px solid var(--accent)}
-#guia{position:fixed;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;z-index:1;pointer-events:none;background:var(--accent);opacity:.32}
-.guia #franja::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:var(--accent);opacity:.7}
+#guia{position:fixed;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;z-index:-1;pointer-events:none;background:var(--accent);opacity:var(--go,.18)} /* z-index negativo: detrás de las letras */
+.guia #franja::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:var(--accent);opacity:calc(var(--go,.18)*1.6)}
 #mando{position:fixed;z-index:4;left:50%;bottom:calc(var(--sb) + 74px);transform:translateX(-50%);display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:3px;transition:bottom .22s,opacity .3s;font-variant-numeric:tabular-nums;touch-action:manipulation}
 .fuera #mando{bottom:calc(var(--sb) + 14px)}.leyendo #mando{opacity:.94}
 #mando button{height:46px;min-width:46px;border-radius:24px;font-size:24px;line-height:1;display:grid;place-items:center}
@@ -160,13 +161,15 @@ dialog header{display:flex;align-items:center;justify-content:space-between;padd
   <div class="aj"><span>Tipografía</span><div class="op" data-k="ff"><button data-v="libro" style="font-family:Literata,Georgia,serif">Libro</button><button data-v="clara" style="font-family:'Atkinson Hyperlegible',sans-serif">Muy legible</button><button data-v="iphone" style="font-family:system-ui">Sistema</button></div></div>
   <div class="aj"><span>Espacio entre líneas</span><div class="op" data-k="lh"><button data-v="1.4">Justo</button><button data-v="1.6">Normal</button><button data-v="1.85">Amplio</button></div></div>
   <div class="aj"><span>Márgenes</span><div class="op" data-k="mx"><button data-v="14">Finos</button><button data-v="24">Normales</button><button data-v="38">Anchos</button></div></div>
-  <div class="aj"><span>Alineación</span><div class="op" data-k="al"><button data-v="izq">Izquierda</button><button data-v="just">Justificada</button></div></div>
+  <div class="aj"><span>Alineación</span><div class="op" data-k="al"><button data-v="izq">Izquierda</button><button data-v="centro">Centrada</button><button data-v="just">Justificada</button></div></div>
   <div class="aj" id="ajMp"><span>Marcapasos</span><div class="op" data-k="pacer"><button data-v="si">Activado</button><button data-v="no">Oculto</button></div></div>
   <div class="aj"><span>Velocidad, en palabras por minuto</span><div class="tam"><input id="vel" type="range" min="100" max="900" step="25" aria-label="Palabras por minuto"><output id="velv"></output></div>
     <p class="nota">La lectura habitual ronda las 240. Si subes mucho, tómalo como un repaso: entenderás menos detalles.</p></div>
   <div class="aj"><span>Forma del marcapasos</span><div class="op" data-k="forma"><button data-v="renglon">Resaltar renglón</button><button data-v="raya">Raya debajo</button></div></div>
   <div class="aj"><span>Guía vertical central</span><div class="op" data-k="guia"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
-  <div class="aj"><span>Ancho de la columna</span><div class="op" data-k="col"><button data-v="normal">Normal</button><button data-v="estrecha">Estrecha</button></div></div></div></dialog>
+  <div class="aj" id="ajGo"><span>Intensidad de la guía</span><div class="tam"><input id="go" type="range" min="4" max="70" step="2" aria-label="Intensidad de la guía"><output id="gov"></output></div></div>
+  <div class="aj"><span>Letras por renglón</span><div class="tam"><input id="let" type="range" min="10" step="1" aria-label="Letras por renglón"><output id="letv" style="width:auto;min-width:46px"></output></div>
+    <p class="nota">Menos letras, menos saltos de los ojos en cada renglón. Con la guía, prueba también la alineación centrada.</p></div></div></dialog>
 
 <!-- pdf.js 3.11.174, Mozilla, licencia Apache 2.0 -->
 <script>/**
@@ -448,7 +451,7 @@ addEventListener('scroll',()=>{if(!libro||$('lector').hidden)return;const y=scro
     clearTimeout(timer);timer=setTimeout(guarda,200)}
   if(Math.abs(d)>6)yAnt=y;estado()},{passive:true});
 addEventListener('pagehide',guarda);document.addEventListener('visibilitychange',()=>{if(document.hidden)guarda()});
-let anchoAnt=innerWidth;addEventListener('resize',()=>{if(innerWidth!==anchoAnt&&libro&&!$('lector').hidden){anchoAnt=innerWidth;coloca();remide()}});
+let anchoAnt=innerWidth;addEventListener('resize',()=>{if(innerWidth!==anchoAnt&&libro&&!$('lector').hidden){anchoAnt=innerWidth;columna();coloca();remide()}});
 let toque=0;$('texto').addEventListener('click',e=>{
   if(mp.va)return pausa();
   const doble=aj.pacer==='si'&&e.timeStamp-toque<350;toque=doble?0:e.timeStamp;
@@ -499,7 +502,7 @@ addEventListener('keydown',e=>{if(!libro||aj.pacer!=='si'||document.querySelecto
 
 function abre(l){suelta();libro=l;pinta();$('inicio').hidden=true;$('lector').hidden=false;verFinal();document.body.classList.remove('fuera');pon('ultimo',l.id);
   const p=lee('pos:'+l.id,null);ancla=p&&p.i<els.length?{i:p.i,f:p.f}:{i:0,f:0};coloca();if(p?.mb<els.length){ve(p.mb,0);mp.k=Math.min(mp.L.length-1,Math.round(p.mf*mp.L.length));franja()}estado();
-  const y=scrollY;document.fonts?.ready.then(()=>{if(libro===l&&Math.abs(scrollY-y)<40&&!mp.va){coloca();remide();estado()}})}
+  const y=scrollY;document.fonts?.ready.then(()=>{if(libro===l&&Math.abs(scrollY-y)<40&&!mp.va){columna();coloca();remide();estado()}})}
 function verFinal(){const x=lee('fin',{})[libro.id],n=Object.keys(lee('fin',{})).length;
   $('fT').textContent=x?'¡Libro terminado!':'Has llegado al final';$('fP').textContent=x?`Lo terminaste el ${fecha(x.f)}. Llevas ${n} libro${n>1?'s':''}.`:'Márcalo y se sumará a tu contador.';
   $('fB').textContent=x?'Desmarcar':'Marcar como terminado';$('fB').classList.toggle('ya',!!x)}
@@ -577,13 +580,19 @@ $('q').oninput=()=>{const q=plano($('q').value.trim()),R=$('res');R.replaceChild
 
 const FF={libro:'Literata,Georgia,serif',clara:'"Atkinson Hyperlegible",system-ui,sans-serif',iphone:'system-ui,-apple-system,sans-serif'};
 const osc=raiz.dataset.theme?raiz.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-const aj={fs:20,modo:osc?'oscuro':'claro',ff:'libro',lh:'1.6',mx:'24',al:'izq',pacer:'si',ppm:250,forma:'renglon',guia:'no',col:'normal',...lee('ajustes',{})};
-function aplica(){const s=raiz.style;raiz.dataset.modo=aj.modo;s.setProperty('--fs',aj.fs+'px');s.setProperty('--lh',aj.lh);s.setProperty('--mx',aj.mx+'px');s.setProperty('--ff',FF[aj.ff]);s.setProperty('--col',aj.col==='estrecha'?'14em':'34em');
+const aj={fs:20,modo:osc?'oscuro':'claro',ff:'libro',lh:'1.6',mx:'24',al:'izq',pacer:'si',ppm:250,forma:'renglon',guia:'no',go:18,letras:lee('ajustes',{}).col==='estrecha'?28:0,...lee('ajustes',{})};
+/* Ancho de columna medido en letras reales de la tipografía elegida; 0 = todo el ancho */
+const lapiz=document.createElement('canvas').getContext('2d'),MUESTRA='la mayoría de la gente considera la vida como una batalla, pero también hay quien la ve de otro modo';
+function columna(){lapiz.font=`${aj.fs}px ${FF[aj.ff]}`;const una=lapiz.measureText(MUESTRA).width/MUESTRA.length,caben=Math.max(12,Math.min(60,Math.floor((innerWidth-2*aj.mx)/una))),todo=!aj.letras||aj.letras>=caben;
+  document.body.classList.toggle('enteras',aj.al==='centro'&&(todo||aj.letras>=14)); /* centrada: palabras sin partir */
+  raiz.style.setProperty('--col',todo?'34em':Math.ceil(aj.letras*una+una*.6)+'px');$('let').max=caben;$('let').value=todo?caben:aj.letras;$('letv').textContent=todo?'Todo':aj.letras}
+function aplica(){const s=raiz.style;raiz.dataset.modo=aj.modo;s.setProperty('--fs',aj.fs+'px');s.setProperty('--lh',aj.lh);s.setProperty('--mx',aj.mx+'px');s.setProperty('--ff',FF[aj.ff]);s.setProperty('--go',aj.go/100);$('go').value=aj.go;$('gov').textContent=aj.go+' %';$('ajGo').hidden=aj.guia!=='si';columna();
   document.body.classList.toggle('raya',aj.forma==='raya');document.body.classList.toggle('guia',aj.guia==='si');$('guia').hidden=aj.guia!=='si';$('mando').hidden=aj.pacer!=='si';verVel();
-  document.body.classList.toggle('just',aj.al==='just');$('fs').value=aj.fs;$('fsv').textContent=aj.fs;
+  document.body.classList.toggle('just',aj.al==='just');document.body.classList.toggle('centro',aj.al==='centro');$('fs').value=aj.fs;$('fsv').textContent=aj.fs;
   document.querySelectorAll('.op').forEach(o=>o.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===aj[o.dataset.k])));if(libro){coloca();remide();franja();estado()}}
 const cambia=(k,v)=>{aj[k]=v;pon('ajustes',aj);aplica()};
 document.querySelectorAll('.op').forEach(o=>o.onclick=e=>{const b=e.target.closest('button');if(b)cambia(o.dataset.k,b.dataset.v)});
+$('go').oninput=e=>cambia('go',+e.target.value);$('let').oninput=e=>cambia('letras',+e.target.value>=+e.target.max?0:+e.target.value);
 $('fs').oninput=e=>cambia('fs',+e.target.value);$('menos').onclick=()=>cambia('fs',Math.max(14,aj.fs-1));$('mas').onclick=()=>cambia('fs',Math.min(40,aj.fs+1));
 $('bAj').onclick=()=>$('dAj').showModal();$('bLib').onclick=casa;
 aplica();const ult=lee('ultimo',null);ult?trae(ult):casa();
