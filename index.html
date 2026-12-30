@@ -66,16 +66,51 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
     <div id="libros" class="filas"></div>
     <details id="cajaHechos" hidden><summary>Terminados<span id="sH"></span></summary><div id="hechos" class="filas"></div></details>
     <button id="elegir">Elegir un PDF o EPUB</button>
+    <button id="entrena">Entrenar lectura rápida</button>
     <input id="archivo" type="file" accept="application/pdf,application/epub+zip,.pdf,.epub" hidden>
     <div id="barraCarga" hidden><i></i></div>
     <p id="aviso" role="status">El libro se queda en este dispositivo: no se sube a ningún sitio.</p>
     <div id="nube" hidden><h2>Biblioteca de GitHub</h2><p id="nubeAviso"></p><input id="filtro" type="search" placeholder="Filtrar por título o carpeta" aria-label="Filtrar por título o carpeta" autocomplete="off" hidden><div id="estantes"></div></div>
     <details id="copia"><summary>Copia de seguridad</summary>
-      <p>Guarda en un archivo tu posición, marcadores, libros terminados y ajustes. No incluye los libros: los de GitHub se vuelven a descargar y los demás se eligen otra vez.</p>
+      <p>Guarda en un archivo tu posición, marcadores, libros terminados, entrenamiento y ajustes. No incluye los libros: los de GitHub se vuelven a descargar y los demás se eligen otra vez.</p>
       <div><button id="exporta">Guardar copia</button><button id="importa">Recuperar copia</button></div>
       <input id="archivoCopia" type="file" accept="application/json,.json" hidden><p id="copiaAviso" role="status"></p></details>
   </section>
 </main>
+
+<style>
+#practica{min-height:100dvh;padding:calc(var(--st) + 10px) calc(var(--sr) + 22px) calc(var(--sb) + 40px) calc(var(--sl) + 22px)}
+#practica>*{max-width:620px;margin-inline:auto}
+.pCab{display:flex;align-items:center;gap:6px;margin-left:-12px!important;min-height:52px}@media(min-width:680px){.pCab{margin-inline:auto!important}}
+.pCab h1{font-size:22px;margin:0;font-weight:800;font-stretch:85%}
+#practica h2{font-size:20px;margin:30px 0 4px}#practica h2+p{margin-top:0}#practica p{margin:0 0 12px}.pS{color:var(--soft);font-size:15px}
+.pG{display:block;width:100%;min-height:58px;border-radius:14px;background:var(--panel);font-weight:700;padding:10px 16px;margin-top:10px;text-align:center}.pG small{display:block;font-weight:400;font-size:14px;color:inherit;opacity:.8}
+.pG.si{background:var(--accent);color:var(--bg)}#practica .pG+.elige{margin-top:16px}
+.pE{display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:12px 0;min-height:56px;border-top:1px solid var(--line)}.pE b{display:block}.pE span{flex:1}.pE small{display:block;font-size:14px;color:var(--soft)}.pE i{font-style:normal;font-size:14px;color:var(--soft);white-space:nowrap}
+.elige{display:flex;gap:8px;margin-bottom:14px}.elige button{flex:1;min-height:48px;border-radius:12px;background:var(--panel);padding:4px 5px;font-size:15px;border:2px solid transparent}.elige button[aria-pressed=true]{border-color:var(--accent);font-weight:700}
+.pL{color:var(--soft);font-size:15px;display:block;margin-bottom:8px}#practica select{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;padding:0 12px;margin-bottom:14px}
+#practica details{border-top:1px solid var(--line);padding:4px 0}#practica summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}
+.pN{display:flex;gap:26px;margin:14px 0 18px}.pN div{font-size:14px;color:var(--soft)}.pN b{display:block;font-size:34px;line-height:1.1;color:var(--ink);font-weight:800;font-stretch:80%;font-variant-numeric:tabular-nums}
+.pT{font-family:var(--ff);font-size:19px;line-height:1.6;margin-top:16px}.pT p{margin-bottom:.9em!important}
+.pRes{font-size:46px;font-weight:800;font-stretch:80%;line-height:1.1;margin:22px 0 6px!important;font-variant-numeric:tabular-nums}
+#escena{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;max-width:none!important;padding:var(--st) var(--sr) var(--sb) var(--sl);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#eCab{display:flex;align-items:center;height:50px;flex:none;padding:0 8px;color:var(--soft);font-size:14px}#eCab span{flex:1;text-align:center}
+#eHilo{height:3px;background:var(--accent);transform-origin:0 0;transform:scaleX(0);flex:none}
+#zona{flex:1;position:relative;overflow:hidden}
+.cen{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--ff);font-size:34px;white-space:nowrap}
+.par{display:flex;justify-content:space-between;align-items:center;font-size:42px;font-weight:600;line-height:1}
+.suelto{position:absolute;font-family:var(--ff);font-size:28px;white-space:nowrap;line-height:1.2}.bola{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--accent)}
+.preg{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px 22px;max-width:520px;margin:auto}.preg h3{font-size:21px;margin:0 0 6px;text-align:center}
+.preg .r{min-height:54px;border-radius:14px;background:var(--panel);font-size:18px;padding:8px 14px;white-space:pre-line;border:2px solid transparent}.preg .r.ok{border-color:#2c8a4b;font-weight:700}.preg .r.no{border-color:var(--accent);opacity:.75}
+.preg.dos{display:grid;grid-template-columns:1fr 1fr;align-content:center}.preg.dos h3{grid-column:1/-1}
+.preg.num{display:grid;grid-template-columns:repeat(5,1fr);align-content:center}.preg.num h3{grid-column:1/-1;font-size:34px;letter-spacing:.2em;min-height:1.4em;font-variant-numeric:tabular-nums}.preg.num .r{font-size:24px;padding:0}
+.colu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86%;font-family:var(--ff);font-size:25px;line-height:1.75;text-align:center;white-space:nowrap}.colu div{border-bottom:3px solid transparent;line-height:1.55}.colu .ya{border-color:var(--accent)}
+.pag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--ff);white-space:nowrap}.pag i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);margin:-1px 0 0 -4px}.pag i.te{opacity:.28}
+.velo{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);font-weight:700;font-size:22px;z-index:2}
+.bn{position:absolute;left:0;right:0;bottom:18px;display:flex;gap:12px;padding:0 20px;max-width:520px;margin:auto}.bn button{flex:1;min-height:76px;border-radius:18px;background:var(--panel);font-weight:700;font-size:20px}
+#entrena{display:block;width:100%;min-height:58px;border-radius:14px;background:#fff;color:#1b1a19;font-size:18px;font-weight:700;margin-top:10px}
+</style>
+<section id="practica" hidden aria-label="Entrenamiento de lectura rápida"></section>
 
 <style>
 .barra{position:fixed;left:0;right:0;z-index:5;background:var(--bg);transition:transform .22s;padding-inline:calc(var(--sl) + 8px) calc(var(--sr) + 8px)}
@@ -171,7 +206,8 @@ dialog header{display:flex;align-items:center;justify-content:space-between;padd
   <div class="aj" id="ajMp"><span>Marcapasos</span><div class="op" data-k="pacer"><button data-v="si">Activado</button><button data-v="no">Oculto</button></div></div>
   <div class="aj"><span>Velocidad, en palabras por minuto</span><div class="tam"><input id="vel" type="range" min="100" max="900" step="25" aria-label="Palabras por minuto"><output id="velv"></output></div>
     <p class="nota">La lectura habitual ronda las 240. Si subes mucho, tómalo como un repaso: entenderás menos detalles.</p></div>
-  <div class="aj"><span>Forma del marcapasos</span><div class="op" data-k="forma"><button data-v="renglon">Resaltar renglón</button><button data-v="raya">Raya debajo</button></div></div>
+  <div class="aj"><span>Forma del marcapasos</span><div class="op" data-k="forma"><button data-v="renglon">Renglón</button><button data-v="raya">Raya</button><button data-v="f3">3 fotos</button><button data-v="f2">2 fotos</button></div>
+    <p class="nota">Con «fotos», la franja salta por grupos de palabras, como en el entrenamiento.</p></div>
   <div class="aj"><span>Guía vertical central</span><div class="op" data-k="guia"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
   <div class="aj" id="ajGo"><span>Intensidad de la guía</span><div class="tam"><input id="go" type="range" min="4" max="70" step="2" aria-label="Intensidad de la guía"><output id="gov"></output></div></div>
   <div class="aj"><span>Letras por renglón</span><div class="tam"><input id="let" type="range" min="10" step="1" aria-label="Letras por renglón"><output id="letv" style="width:auto;min-width:46px"></output></div>
@@ -498,10 +534,14 @@ function renglones(i){const e=els[i],c=e.getBoundingClientRect(),medio=c.top+scr
   for(const l of L)l.w=Math.max(.8,pal*(l.z-l.a)/total);return L}
 function franja(){const F=$('franja'),l=mp.L[mp.k];F.hidden=!l||!!l.img||aj.pacer!=='si';if(F.hidden)return;
   const T=$('texto'),c=T.getBoundingClientRect(),s=getComputedStyle(T),a=parseFloat(s.paddingLeft),z=parseFloat(s.paddingRight);
+  const n=fotos(l,c.width-a-z);if(n&&l.z){const w=(c.width-a-z)/(+aj.forma[1]),x=aj.al==='izq'||aj.al==='just'?c.left+a:l.a,q=n===1?l.z-l.a:aj.al==='centro'?(l.z-l.a)/n:w,s0=Math.min(mp.s||0,n-1);
+    F.style.cssText=`left:${x+q*s0-4}px;width:${Math.min(q,l.z-x-q*s0)+8}px;top:${l.y-l.h/2}px;height:${l.h}px;transition:none`;return}
   F.style.cssText=`left:${c.left+a-8}px;width:${c.width-a-z+16}px;top:${l.y-l.h/2}px;height:${l.h}px`}
+/* Fotos de un renglón: 3 o 2, y menos si es corto. 0 = la franja va por renglones */
+const fotos=(l,W)=>aj.forma[0]!=='f'||l.img?0:Math.max(1,Math.min(+aj.forma[1],Math.ceil((l.z-l.a)/(W/+aj.forma[1])-.12)));
 function sigue(){const l=mp.L[mp.k],y=l.y-scrollY,meta=innerHeight*.5; /* baja hasta media pantalla y desde ahí sube el texto */
   if(l.img||y>meta||y<70)scrollTo({top:l.y-(y<70?innerHeight*.25:meta),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
-function ve(b,k){mp.b=b;mp.L=renglones(b);mp.k=Math.min(k,mp.L.length-1);mp.w=0;franja()}
+function ve(b,k){mp.b=b;mp.L=renglones(b);mp.k=Math.min(k,mp.L.length-1);mp.w=0;mp.s=0;franja()}
 function suelta(){pausa();mp.b=-1;mp.L=[];franja()}
 function remide(){if(mp.b<0)return;const f=mp.k/mp.L.length;mp.L=renglones(mp.b);mp.k=Math.min(mp.L.length-1,Math.round(f*mp.L.length));franja()}
 function busca(y){for(let b=mide().i;b<els.length;b++){const L=renglones(b),k=L.findIndex(l=>l.y+l.h/2-scrollY>y);if(k>=0)return[b,k]}return[els.length-1,0]}
@@ -513,8 +553,9 @@ async function luz(){try{const l=await navigator.wakeLock.request('screen');mp.v
 function tic(t){if(!mp.va)return;if(document.hidden||document.querySelector('dialog[open]'))return pausa();
   mp.w+=(mp.t?Math.min(250,t-mp.t):0)*aj.ppm/60000;mp.t=t;const l=mp.L[mp.k],w=l.img?aj.ppm/15:l.w; /* imagen: 4 segundos */
   if(mp.w>=w){const resto=l.img?0:mp.w-w;
-    if(mp.k<mp.L.length-1){mp.k++;franja()}else if(mp.b<els.length-1)ve(mp.b+1,0);else{pausa();return $('final').scrollIntoView({block:'center',behavior:'smooth'})}
+    if(mp.k<mp.L.length-1){mp.k++;mp.s=0;franja()}else if(mp.b<els.length-1)ve(mp.b+1,0);else{pausa();return $('final').scrollIntoView({block:'center',behavior:'smooth'})}
     mp.w=resto;sigue()}
+  else if(aj.forma[0]==='f'&&!l.img){const T=$('texto'),c=getComputedStyle(T),s=Math.floor(mp.w/w*fotos(l,T.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)));if(s!==mp.s){mp.s=s;franja()}}
   requestAnimationFrame(tic)}
 function velocidad(v){aj.ppm=Math.max(100,Math.min(900,v));pon('ajustes',aj);verVel();if(libro)estado()}
 function verVel(){$('ppm').textContent=aj.ppm+' ppm';$('vel').value=aj.ppm;$('velv').textContent=aj.ppm}
@@ -593,7 +634,7 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 
 /* ---------- Copia de seguridad ---------- */
 $('exporta').onclick=async()=>{const A=$('copiaAviso'),datos={};
-  for(const k of['lista','fin','nube','ajustes']){const v=lee(k,null);if(v)datos[k]=v}
+  for(const k of['lista','fin','nube','ajustes','practica']){const v=lee(k,null);if(v)datos[k]=v}
   const ks=new Set(Object.keys(mem));try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('lector:'))ks.add(k.slice(7))}}catch{}
   for(const k of ks)if(/^(pos|marcas):/.test(k)){const v=lee(k,null);if(v)datos[k]=v}
   const h=hoy(),f=new File([JSON.stringify({app:'lector-de-bolsillo',copia:1,fecha:h,datos})],`lector-copia-${h[0]}-${String(h[1]).padStart(2,'0')}-${String(h[2]).padStart(2,'0')}.json`,{type:'application/json'});
@@ -617,7 +658,7 @@ function recupera(D){const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{}
     else if(k.startsWith('marcas:')&&Array.isArray(v)){const y=lee(k,[]),s=v.filter(m=>num(m?.i)).map(m=>m.v===2?{i:m.i,v:2}:{i:m.i});
       pon(k,[...y,...s.filter(m=>!y.some(q=>q.i===m.i&&q.v===m.v))].sort((a,b)=>a.i-b.i))}}
   const A=obj(D.ajustes);for(const k of['fs','ppm','go','letras']){const[a,z]={fs:[14,40],ppm:[100,900],go:[4,70],letras:[0,60]}[k];if(num(A[k]))aj[k]=Math.max(a,Math.min(z,A[k]))}
-  document.querySelectorAll('.op').forEach(o=>{const k=o.dataset.k;if([...o.children].some(b=>b.dataset.v===A[k]))aj[k]=A[k]});pon('ajustes',aj);return ids.size}
+  document.querySelectorAll('.op').forEach(o=>{const k=o.dataset.k;if([...o.children].some(b=>b.dataset.v===A[k]))aj[k]=A[k]});pon('ajustes',aj);PR.suma(D.practica);return ids.size}
 
 /* ---------- Paneles ---------- */
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.cerrar').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}});
@@ -652,6 +693,231 @@ document.querySelectorAll('.op').forEach(o=>o.onclick=e=>{const b=e.target.close
 $('go').oninput=e=>cambia('go',+e.target.value);$('let').oninput=e=>cambia('letras',+e.target.value>=+e.target.max?0:+e.target.value);
 $('fs').oninput=e=>cambia('fs',+e.target.value);$('menos').onclick=()=>cambia('fs',Math.max(14,aj.fs-1));$('mas').onclick=()=>cambia('fs',Math.min(40,aj.fs+1));
 $('bAj').onclick=()=>$('dAj').showModal();$('bLib').onclick=casa;
+/* ---------- Entrenamiento de lectura rápida ----------
+   Ejercicios inspirados en el método de Ramón Campayo, con textos y explicaciones propios. Los textos largos salen de los libros del lector.
+   Todo se guarda en lector:practica y no toca la posición de lectura. */
+const PR=(()=>{
+const LIBRE=`El viejo cartero del valle repartía las cartas a pie. Cada mañana salía antes del amanecer, con la bolsa al hombro y un silbato en el bolsillo, y seguía el curso del río hasta la última casa. Conocía a los perros por su nombre y a los vecinos por el ruido de sus pasos. Decía que una carta no se entrega: se acompaña.
+Un invierno la nieve cerró el camino durante once días. La gente pensó que no habría correo hasta la primavera, pero al duodécimo día sonó el silbato junto al puente. El cartero traía la bolsa seca, las botas rotas y una sonrisa enorme. Había cruzado por el bosque, durmiendo en los refugios de los pastores y siguiendo las huellas de un zorro que parecía saber adónde iba.
+Desde entonces los niños dejaban una carta para el zorro en el buzón del molino. Nadie supo nunca quién las recogía, pero cada mes de abril aparecía junto al buzón una piña limpia, colocada de pie, como quien firma al final de una página. El cartero se encogía de hombros cuando le preguntaban. Solo respondía que en el valle todos los mensajes, tarde o temprano, encuentran a su dueño.`;
+/* Pruebas de comprensión: textos propios. En cada pregunta la primera opción es la correcta; se barajan al mostrarlas */
+const PRUEBAS=[{t:'Prueba inicial',x:`Cuando Elisa llegó al faro de Punta Gris llevaba una maleta, una caja de herramientas y un gato llamado Tornillo. La habían contratado por seis meses para desmontar la vieja lámpara, que se apagaría para siempre a finales de octubre. El ayuntamiento quería convertir la torre en un hotel.
+El último farero, don Anselmo, vivía todavía en la casita de piedra. Tenía setenta y ocho años y hablaba poco. El primer día le entregó a Elisa un cuaderno de tapas verdes donde había anotado, noche tras noche, todos los barcos que pasaban. La última página terminaba con una pregunta: «¿Quién los contará después?».
+Elisa empezó por limpiar los cristales. Eran veinticuatro y pesaban tanto como un niño dormido. Mientras trabajaba, el gato se instaló en la escalera, exactamente en el escalón noventa, y no hubo manera de moverlo de allí. Intrigada, Elisa golpeó el escalón con un martillo pequeño. Sonaba a hueco.
+Debajo encontró una caja de galletas con cartas de marineros. Todas daban las gracias por la misma noche: la del temporal de 1961, cuando falló la electricidad y alguien mantuvo la luz encendida girando la lámpara a mano durante nueve horas. En las cartas no aparecía el nombre de Anselmo, sino el de su hermana Clara, que entonces tenía quince años.
+Elisa llevó la caja al periódico de la ciudad. La historia se publicó un domingo y el martes ya había una fila de visitantes en el camino. Una naviera ofreció pagar la reparación de la lámpara y el ayuntamiento, que no quería parecer desagradecido, cambió de idea: el hotel se haría en el antiguo mercado.
+En noviembre la luz seguía girando. Elisa, que debía haberse marchado, firmó un contrato nuevo como farera. Clara vino en autobús desde la capital para verla encender la lámpara y, antes de irse, escribió algo en el cuaderno verde, justo debajo de la pregunta de su hermano: «Los contará el gato».`,
+q:[['¿Para qué contrataron a Elisa?','Para desmontar la lámpara','Para pintar la torre','Para dirigir el hotel','Para escribir un libro'],['¿Cómo se llamaba el gato?','Tornillo','Martillo','Farero','Anselmo'],['¿De qué color era el cuaderno?','Verde','Rojo','Negro','Azul'],['¿Qué anotaba don Anselmo?','Los barcos que pasaban','Las tormentas','Las visitas','Los gastos'],['¿Cuántos cristales limpió Elisa?','Veinticuatro','Doce','Noventa','Quince'],['¿Dónde se instaló el gato?','En un escalón','En la lámpara','En la maleta','En la cocina'],['¿Qué había escondido?','Cartas de marineros','Dinero antiguo','Un mapa','Fotografías'],['¿Quién mantuvo la luz aquella noche?','Clara','Anselmo','Elisa','Un marinero'],['¿Cuántas horas giró la lámpara a mano?','Nueve','Seis','Doce','Tres'],['¿Dónde se haría finalmente el hotel?','En el antiguo mercado','En el faro','En el puerto','En la casita de piedra']]},
+{t:'Prueba del bloque 1',x:`En la calle de los Hornos había un taller de bicicletas que los jueves por la noche se convertía en orquesta. Todo empezó por un error. Bruno, el dueño, había pedido por correo cuarenta timbres y le llegaron cuatrocientos, cada uno con un sonido un poco distinto. Devolverlos costaba más que quedárselos.
+Su sobrina Inés, que estudiaba piano sin muchas ganas, se sentó una tarde a ordenarlos del más grave al más agudo. Tardó tres horas. Cuando terminó, tocó con dos cucharas una canción de cuna y los clientes dejaron de hablar.
+El primer concierto fue en marzo. Acudieron doce personas y un perro. Bruno hacía girar una rueda con cartas de baraja entre los radios, que sonaba como un tambor; el panadero de enfrente soplaba por el tubo de un manillar; e Inés dirigía con una llave inglesa. Tocaron siete piezas y repitieron la última porque nadie quería marcharse.
+En verano ya eran quince músicos y el taller se quedó pequeño. Entonces apareció la señora Quiroz, inspectora de ruidos del municipio, con un aparato de medir y cara de pocos amigos. Un vecino se había quejado. La inspectora se quedó en la puerta, midió durante todo el concierto y al final apuntó una cifra. Bruno temió lo peor.
+La señora Quiroz le entregó el informe: el ruido superaba el límite en dos decibelios. La multa era obligatoria, pero la propia inspectora había subrayado un artículo que nadie leía: los conciertos en parques públicos no tenían límite antes de las diez. Debajo, a lápiz, preguntaba si necesitaban a alguien que tocara el triángulo.
+Desde ese otoño la orquesta ensaya en el parque del Molino. La multa, enmarcada, cuelga en el taller junto a la caja registradora. Y el vecino que se quejó resultó ser violinista: lo que le molestaba, confesó, no era el ruido, sino que nadie lo hubiera invitado.`,
+q:[['¿Qué día tocaban en el taller?','Los jueves','Los domingos','Los martes','Los sábados'],['¿Cuántos timbres le llegaron a Bruno?','Cuatrocientos','Cuarenta','Cien','Doce'],['¿Quién ordenó los timbres?','Inés','Bruno','El panadero','La inspectora'],['¿Con qué dirigía Inés?','Con una llave inglesa','Con una cuchara','Con una batuta','Con un timbre'],['¿Quiénes fueron al primer concierto?','Doce personas y un perro','Quince músicos','Todo el barrio','Siete vecinos'],['¿Qué usaba el panadero?','El tubo de un manillar','Una rueda','Dos cucharas','Una bandeja'],['¿En cuánto superaba el ruido el límite?','Dos decibelios','Diez decibelios','Siete decibelios','Un decibelio'],['¿Qué quería tocar la señora Quiroz?','El triángulo','El piano','El violín','El tambor'],['¿Dónde ensayan ahora?','En un parque','En la panadería','En un teatro','En una escuela'],['¿Por qué se quejó el vecino?','Porque no lo invitaron','Porque no dormía','Porque odiaba la música','Porque vendía timbres']]},
+{t:'Prueba del bloque 2',x:`La biblioteca de Puerto Sauce no tenía paredes, sino motor. Era una barcaza azul de once metros que remontaba el río una vez al mes con dos mil libros, una hamaca y una cafetera. La conducía Matilde, que había sido maestra durante treinta años y capitana durante solo dos.
+Las reglas eran sencillas. Cada persona podía llevarse tres libros y debía devolverlos en el siguiente viaje. No había multas por retraso; a cambio, quien se retrasaba tenía que contar en voz alta cómo terminaba la historia. Muchos se retrasaban a propósito.
+En la aldea de Tres Raíces vivía Joaquín, un pescador de cincuenta años que nunca se acercaba a la barcaza. Ayudaba a amarrarla, aceptaba el café y se iba. Un día de lluvia, Matilde le pidió que le leyera la etiqueta de una caja porque había perdido las gafas. Joaquín miró el papel, miró el río y dijo que él tampoco veía bien. Matilde, que llevaba las gafas en el bolsillo, comprendió.
+No dijo nada. El mes siguiente dejó en la hamaca un libro sobre peces con grandes dibujos y una sola palabra en cada página. Joaquín reconoció el dorado, el bagre y la raya, y descubrió que las palabras decían lo que él ya sabía. A los cinco meses leía frases. Al año, el pescador esperaba la barcaza en el muelle con una lista de preguntas escrita con letra enorme.
+En la crecida de abril la barcaza chocó contra un tronco y empezó a hundirse frente a la aldea. Joaquín organizó una cadena de canoas y en cuarenta minutos salvaron casi todo. Se perdieron noventa libros. La cafetera apareció tres días después, río abajo, colgada de una rama.
+Matilde pensó en retirarse. Entonces Joaquín le entregó un cuaderno mojado: había escrito, con sus palabras, el libro de los peces que se había llevado la corriente. Hoy ese cuaderno es el número uno del catálogo. Nadie lo devuelve nunca a tiempo.`,
+q:[['¿De qué color era la barcaza?','Azul','Roja','Verde','Blanca'],['¿Cuál era antes el trabajo de Matilde?','Maestra','Pescadora','Librera','Enfermera'],['¿Cuántos libros se podían llevar?','Tres','Uno','Cinco','Dos'],['¿Qué hacía quien se retrasaba?','Contar el final en voz alta','Pagar una multa','Limpiar la barcaza','Traer café'],['¿Por qué Joaquín evitaba la barcaza?','No sabía leer','Le temía al agua','Odiaba el café','No tenía tiempo'],['¿Dónde tenía Matilde las gafas?','En el bolsillo','En el río','En una caja','En la hamaca'],['¿De qué trataba el primer libro de Joaquín?','De peces','De barcos','De plantas','De estrellas'],['¿Contra qué chocó la barcaza?','Un tronco','Una roca','Un muelle','Una canoa'],['¿Cuántos libros se perdieron?','Noventa','Cuarenta','Dos mil','Treinta'],['¿Qué es el número uno del catálogo?','El cuaderno de Joaquín','El diario de Matilde','Un mapa del río','Una novela']]},
+{t:'Prueba del bloque 3',x:`El reloj de la plaza de Valdeluz llevaba parado desde que nadie recordaba, siempre a las cuatro y diez. Los habitantes se habían acostumbrado: a las cuatro y diez de la tarde, todos los días, el reloj acertaba, y en ese minuto la gente se saludaba con una inclinación de cabeza.
+La relojera Nadia llegó en tren un lunes de enero con el encargo de repararlo antes de la fiesta de primavera. Subió los ciento doce peldaños de la torre, abrió la maquinaria y encontró todo en perfecto estado. Ni óxido ni piezas rotas. Alguien había colocado, con mucho cuidado, un botón de abrigo entre dos engranajes.
+El botón era de nácar y tenía grabada una golondrina. Nadia preguntó en la mercería, donde la dueña lo reconoció enseguida: su abuela solo había vendido seis, todos para el mismo abrigo, el de una joven llamada Aurora que había trabajado en correos. Aurora tenía ahora noventa y un años y vivía en la calle más empinada del pueblo.
+La anciana no se sorprendió. Sirvió té con canela y explicó que en 1953 había prometido encontrarse con un músico ambulante en la plaza a las cuatro y diez. Él no llegó. Ella, que tenía veinte años y una llave de la torre, decidió que la hora no pasaría hasta que él apareciera. Después se casó con el boticario, tuvo cuatro hijos y se olvidó del botón, aunque no del todo.
+Nadia le ofreció dejarlo como estaba. Aurora se rio: había esperado suficiente. El día de la fiesta subió la torre, descansando cada veinte peldaños, y retiró el botón con sus propios dedos. El reloj tosió, dudó y dio la hora por primera vez en décadas.
+Los vecinos aplaudieron, pero al día siguiente se sintieron raros. Echaban de menos su minuto. Desde entonces, a las cuatro y diez, el reloj suena una sola vez, muy bajito, y la gente vuelve a inclinar la cabeza. Nadia cobró la mitad de lo acordado; la otra mitad la pidió en botones.`,
+q:[['¿A qué hora estaba parado el reloj?','A las cuatro y diez','A las doce','A las cinco y cuarto','A las tres y veinte'],['¿En qué mes llegó Nadia?','Enero','Marzo','Mayo','Octubre'],['¿Qué detenía la maquinaria?','Un botón','Una moneda','El óxido','Una llave'],['¿Qué tenía grabado el objeto?','Una golondrina','Una rosa','Una estrella','Un violín'],['¿Dónde lo reconocieron?','En la mercería','En la farmacia','En correos','En la estación'],['¿Cuántos años tenía Aurora ahora?','Noventa y uno','Ochenta','Setenta y ocho','Cien'],['¿A quién esperaba Aurora en 1953?','A un músico','A un boticario','A un relojero','A un cartero'],['¿Con quién se casó?','Con el boticario','Con el músico','Con el alcalde','Con el relojero'],['¿Quién retiró el objeto?','Aurora','Nadia','La dueña de la mercería','Un vecino'],['¿Cómo cobró Nadia la otra mitad?','En botones','En té','En relojes','No la cobró']]}];
+const P=$('practica'),E=(t,c,s,...h)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;e.append(...h);return e};
+const B=(c,s,f,peq)=>{const b=E('button',c,s);if(peq)b.append(E('small','',peq));b.onclick=f;return b};
+const az=n=>Math.floor(Math.random()*n),uno=a=>a[az(a.length)],mezcla=a=>{a=[...a];for(let i=a.length;i>1;){const j=az(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const dia=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let D;const carga=()=>{const x=lee('practica',{});D={v:1,bl:1,niv:{},dias:{},tests:[],txt:{},...x,cfg:{son:'si',guias:'siempre',sep:'normal',letra:18,libre:120,libro:'',...x.cfg}}},salva=()=>pon('practica',D);
+
+/* Nueve niveles, tres por bloque. FPM: fotos por minuto; los tres primeros dan las velocidades del curso (2 palabras: 180, 210, 240; 3 palabras: 270, 315, 360) */
+const FPM=[0,90,105,120,135,150,165,180,195,210],ORAL=[0,1200,1100,1000,900,820,750,680,620,560],SALTO=[0,900,800,700,620,550,490,440,400,360],LISTA=[0,1000,900,800,700,620,550,480,420,360],
+  FLASH=[0,500,400,320,260,210,170,140,110,80],VER=[0,2000,1600,1300,1000,800,650,550,450,400],FOTO=[0,750,700,650,600,550,500,400,325,250],BLQ=[0,900,800,800,700,650,650,550,475,400];
+const tope=()=>D.bl*3,base=()=>D.bl*3-2,enBloque=n=>Math.max(base(),Math.min(tope(),n));
+
+/* ----- Motor: cada ejercicio es una función asíncrona que se puede pausar y cortar ----- */
+const CORTE={};let R=null,S=null,luzP=null,ac=null;
+const dorme=ms=>new Promise((ok,no)=>{const r=R;if(!r.vivo)return no(CORTE);const t=setTimeout(ok,Math.max(0,ms));r.corte=()=>{clearTimeout(t);no(CORTE)}});
+const cuadro=async()=>{const r=R,t=await new Promise(requestAnimationFrame);if(!r.vivo)throw CORTE;return t};
+const espera=f=>new Promise((ok,no)=>{const r=R;if(!r.vivo)return no(CORTE);r.corte=()=>no(CORTE);f(ok)});
+async function quieta(){const r=R;if(!r.pausa)return;$('zona').append(E('div','velo','En pausa · toca para seguir'));await espera(ok=>r.sigue=ok);$('zona').querySelector('.velo')?.remove();r.reloj=0}
+async function paso(ms){const r=R,a=performance.now();if(!r.reloj||a-r.reloj>ms)r.reloj=a;r.reloj+=ms;await dorme(r.reloj-a);r.seg+=ms/1000;if(r.dur)$('eHilo').style.transform=`scaleX(${Math.min(1,r.seg/r.dur)})`;await quieta()}
+async function fogonazo(e,ms){e.style.visibility='hidden';await cuadro();e.style.visibility='';const a=await cuadro();while(await cuadro()-a<ms-9);e.style.visibility='hidden'}
+function clic(f=1000){if(D.cfg.son!=='si'||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.045);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}catch{}}
+const zona=(...h)=>{const z=$('zona');z.replaceChildren(...h);return z};
+const pinta1=(e,z=zona())=>{z.append(e);return e};
+const cabe=(e,px)=>{e.style.fontSize=px+'px';const q=document.createRange();q.selectNodeContents(e);const w=q.getBoundingClientRect().width,m=$('zona').clientWidth-28;if(w>m)e.style.fontSize=Math.floor(px*m/w)+'px'};
+const pregunta=(t,ops,buena,clase='')=>espera(ok=>{const c=E('div','preg '+clase,null,E('h3','',t));for(const o of ops)c.append(B('r',o,e=>{if(c.dataset.ya)return;c.dataset.ya=1;const si=o===buena;
+  for(const b of c.querySelectorAll('.r'))if(b.textContent===buena)b.classList.add('ok');if(!si)e.currentTarget.classList.add('no');setTimeout(()=>ok(si),si?450:1300)}));zona(c)});
+
+/* ----- Material ----- */
+const FRUTAS='manzana pera naranja limón uva fresa mango piña sandía melón cereza ciruela plátano kiwi durazno papaya'.split(' '),MESES='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '),
+  PAISES='Colombia México Perú Chile Argentina Brasil España Francia Italia Japón China Egipto Canadá Grecia Turquía Suecia Kenia Cuba'.split(' '),NOMBRES='Ana Luis Marta Pedro Lucía Jorge Elena Diego Sofía Pablo Clara Andrés Laura Mateo Julia Simón Rosa Hugo'.split(' '),
+  COSAS='puente lámpara camisa bosque martillo espejo cuaderno volcán guitarra ventana cuchara desierto campana tijera nube escalera moneda jardín tren almohada piedra semilla brújula puerta'.split(' ');
+const SM='gato,libro,perro,árbol/árboles,camino,lápiz/lápices,tren/trenes,jardín/jardines,reloj/relojes,vaso,sombrero,barco,río,pueblo,zapato,cuadro'.split(','),SF='casa,mesa,flor/flores,ventana,luz/luces,montaña,silla,calle,ciudad/ciudades,puerta,manzana,nube,canción/canciones,llave,carta,camisa'.split(','),
+  ADJ='blanc roj pequeñ alt viej nuev bonit tranquil antigu limpi negr hermos fri larg'.split(' ');
+const nombre=(g,n)=>{const[a,b=a+'s']=uno(g?SF:SM).split('/');return n?b:a},art=(g,n)=>uno([['el','un'],['los','unos'],['la','una'],['las','unas']][g*2+n]),adj=(g,n)=>(a=>(a==='fri'?'frí':a)+(g?'a':'o')+(n?'s':''))(uno(ADJ));
+function frase(tipo){const g=az(2),n=az(2),bien=az(2)===1,[h,m]=bien?[g,n]:uno([[1-g,n],[g,1-n],[1-g,1-n]]),mal=tipo===3?az(2):0; /* mal: qué palabra discorda */
+  return{bien,s:tipo===1?art(h,m)+' '+nombre(g,n):tipo===2?nombre(g,n)+' '+adj(h,m):(mal?art(h,m):art(g,n))+' '+nombre(g,n)+' '+(mal?adj(g,n):adj(h,m))}}
+
+/* Texto para leer: el libro elegido, desde donde vas leyendo o desde donde quedó la práctica, lo que esté más adelante */
+let T=null;
+async function texto(){const L=lee('lista',[]),id=D.cfg.libro==='propio'?'':L.some(m=>m.id===D.cfg.libro)?D.cfg.libro:L[0]?.id||'';if(T?.id===id)return T;let l=null;
+  if(id)try{l=await bd('readonly',o=>o.get(id));if(l&&trocea(l)){bd('readwrite',o=>o.put(l)).catch(()=>{});alDia(l)}}catch{}
+  if(id&&!l)T=null; /* no está en el dispositivo: se usa el texto propio y se vuelve a intentar la próxima vez */
+  const W=[],bl=l?l.bl:LIBRE.split('\n').map(s=>({t:'p',r:[[s,'']]}));let k=0;const pos=l?lee('pos:'+id,{i:0}).i:0;let puesto=false;
+  bl.forEach((b,i)=>{if(!b.r||!/^(p|li)$/.test(b.t))return;const w=txt(b).split(/\s+/).filter(Boolean);if(!w.length)return;
+    if(!puesto&&(!l||i>=pos&&(pos||w.length>50&&w.filter(x=>/^(que|los|una|las|del)$/.test(x)).length>1))){k=W.length;puesto=true}
+    w.forEach((s,j)=>W.push([s,j===w.length-1]))});
+  if(W.length<200&&l){D.cfg.libro='propio';return texto()}
+  return T={id:l||!id?id:null,titulo:l?l.titulo:'Texto de práctica',W,k:Math.min(W.length-1,Math.max(k,l?D.txt[id]||0:0))}}
+const toma=()=>{const w=T.W[T.k];T.k=(T.k+1)%T.W.length;return w};
+function grupo(n){const g=[];let c=0;while(g.length<n){const w=toma();g.push(w[0]);c+=w[0].length+1;if(w[1]||c>28)break}return g}
+const limpia=s=>s.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'');
+function trozo(n){for(let v=0;v<400;v++){const k=(T.k+az(3000))%Math.max(1,T.W.length-n),w=T.W.slice(k,k+n);if(w.length<n||w.slice(0,-1).some(x=>x[1]||/[.,;:!?…»")\]—–]$/.test(x[0])))continue;
+  const s=w.map(x=>limpia(x[0]));if(s.every(Boolean)&&s.join(' ').length<=n*7+4&&s.some(x=>x.length>3))return s}return LIBRE.split(/\s+/).slice(4,4+n).map(limpia)}
+/* Opciones parecidas: cambia una sola palabra por otra del mismo libro y de tamaño similar */
+function parecidas(s,une){const buena=une(s),o=new Set([buena]);let v=0;while(o.size<4&&v++<300){const c=[...s],i=az(s.length),w=limpia(uno(T.W)[0]);if(!w||w===c[i]||Math.abs(w.length-c[i].length)>(v>150?9:2))continue;c[i]=c[i][0]!==c[i][0].toLowerCase()?w:w.toLowerCase();o.add(une(c))}return[buena,mezcla([...o])]}
+
+/* ----- Ejercicios ----- */
+const fpm=n=>n?FPM[n]:D.cfg.libre,ritmo=()=>Math.round(R.pal/Math.max(1,R.seg)*60);
+async function abierto(n,par){R.dur=40;const e=pinta1(E('div','cen')),p=E('div','par',null,E('span'),E('span'));e.append(p);p.style.width=({normal:46,ancha:66,maxima:88}[D.cfg.sep])+'%';let u='';
+  while(R.seg<R.dur){let a;do a=par();while(a.join('')===u);u=a.join('');p.children[0].textContent=a[0];p.children[1].textContent=a[1];clic();await paso(ORAL[n]);R.k++}
+  return{g:R.k+' parejas',t:'en 40 segundos'}}
+function lugar(e,z){const W=z.clientWidth-e.offsetWidth-24,H=z.clientHeight-e.offsetHeight-24;let x,y,v=0;do{x=12+Math.random()*W;y=12+Math.random()*H}while(R.xy&&Math.hypot(x-R.xy[0],y-R.xy[1])<Math.min(W,H)*.45&&v++<40);R.xy=[x,y];e.style.left=x+'px';e.style.top=y+'px'}
+async function bola(n){R.dur=40;const z=zona(),e=pinta1(E('div','bola'),z);while(R.seg<R.dur){lugar(e,z);await paso(SALTO[n]);R.k++}return{g:R.k+' saltos',t:'en 40 segundos'}}
+/* Serie con un elemento repetido y otro que falta */
+function serie(M,tot){const m=mezcla(M),v=m.slice(0,tot-1),falta=m[tot-1],rep=v[0],s=mezcla(v);let i=s.indexOf(rep),j;do j=az(tot);while(Math.abs(j-i)<2||j===i+1);s.splice(j,0,rep);return{s,rep,falta,v}}
+async function dudas(q,que,todo){const o=(b,r)=>todo||mezcla([b,...mezcla(r.filter(x=>x!==b)).slice(0,4)]),c='¿Qué '+que+' salió dos veces?';
+  const a=await pregunta(c,o(q.rep,q.v),q.rep,todo?'num':''),b=await pregunta('¿Qué '+que+' no salió?',o(q.falta,q.v.filter(x=>x!==q.rep)),q.falta,todo?'num':'');return{r:a&&b?1:a||b?0:-1,g:(+a+ +b)+' de 2',t:a&&b?'Todo bien.':'Repetido: '+q.rep+'. Faltaba: '+q.falta+'.'}}
+async function salteado(n,M,que,todo){const q=serie(M,todo?10:Math.min(10,M.length)),z=zona(),e=pinta1(E('div','suelto'),z);if(todo)e.style.fontSize='40px';R.dur=q.s.length*LISTA[n]/1000;for(const s of q.s){e.textContent=s;lugar(e,z);await paso(LISTA[n])}return dudas(q,que,todo)}
+async function parejas(n){const q=serie(COSAS,12),z=zona(),e=pinta1(E('div','suelto'),z);R.dur=6*LISTA[n]*1.4/1000;
+  if(q.s.some((x,i)=>i%2&&x===q.s[i-1]))return parejas(n);for(let i=0;i<12;i+=2){e.textContent=q.s[i]+'   '+q.s[i+1];e.style.whiteSpace='pre';e.style.fontSize='24px';lugar(e,z);await paso(LISTA[n]*1.4)}return dudas(q,'palabra')}
+async function concuerda(n,tipo){let suma=0,mal=0;const N=10;for(let i=0;i<N;i++){const f=frase(tipo),z=zona(),e=pinta1(E('div','cen'),z);await dorme(350);e.textContent=f.s;cabe(e,34);const a=await cuadro(),tapa=setTimeout(()=>e.textContent='',VER[n]);
+    const v=await espera(ok=>{const b=E('div','bn',null,B('','Bien',()=>ok(true)),B('','Mal',()=>ok(false)));z.append(b);R.tecla=k=>{if(k==='z')ok(true);if(k==='x')ok(false)}}).finally(()=>clearTimeout(tapa));R.tecla=null;
+    const t=performance.now()-a;suma+=t;if(v!==f.bien){mal++;suma+=2000;z.replaceChildren(E('div','cen',(f.bien?'Era correcta: ':'Era incorrecta: ')+f.s));cabe(z.firstChild,22);await dorme(1100)}R.seg+=t/1000;$('eHilo').style.transform=`scaleX(${(i+1)/N})`}
+  const m=suma/N/1000;return{r:mal>2||m>1.8?-1:mal===0&&m<1.1?1:0,g:m.toFixed(2).replace('.',',')+' s',t:`de media por frase · ${N-mal} de ${N} aciertos (cada fallo suma 2 s)`}}
+let gira=0;
+async function memoria(n){const[M,que]=[[FRUTAS,'fruta'],[MESES,'mes'],[PAISES,'país'],[NOMBRES,'nombre']][gira++%4],q=serie(M,M===MESES?12:10),e=pinta1(E('div','cen'));R.dur=q.s.length*LISTA[n]/1000;
+  for(const s of q.s){e.textContent=s;await paso(LISTA[n]*.88);e.textContent='';await paso(LISTA[n]*.12)}return dudas(q,que)}
+async function intentos(f){let ok=0;const N=10;for(let i=0;i<N;i++){if(await f(i))ok++;$('eHilo').style.transform=`scaleX(${(i+1)/N})`;await quieta()}return{r:ok>=8?1:ok>=5?0:-1,g:ok+' de '+N,t:'aciertos'}}
+const punto=async()=>{pinta1(E('div','cen','·'));await dorme(550+az(500))};
+const eidetica=(n,c)=>intentos(async()=>{await punto();const s=Array.from({length:c},()=>az(10)).join(''),e=E('div','cen'),p=E('div','par');p.style.cssText=`display:grid;width:${c===2?46:64}%;gap:26px 0;grid-template-columns:repeat(${c===2?2:c/2},1fr)`;for(const x of s)p.append(E('span','',x));e.append(p);pinta1(e);
+    await fogonazo(e,FLASH[n]);R.seg+=2;return espera(ok=>{let v='';const k=E('div','preg num'),h=E('h3','','_'.repeat(c));k.append(h);const pon1=x=>{if(v.length>=c)return;v+=x;h.textContent=v.padEnd(c,'_');if(v.length===c){R.tecla=null;const si=v===s;h.textContent=si?v+' ✓':v+' → '+s;setTimeout(()=>ok(si),si?450:1400)}};
+      for(let x=0;x<10;x++)k.append(B('r',x,()=>pon1(''+x)));R.tecla=q=>{if(/^\d$/.test(q))pon1(q)};zona(k)})});
+const PAL=[0,2,3,3,4,4,5,5,6,6],REN=[0,2,2,3,3,3,4,4,4,4];
+const vistazo=n=>intentos(async()=>{await punto();const s=trozo(PAL[n]),[b,o]=parecidas(s,x=>x.join(' ')),e=pinta1(E('div','cen','×   '+b+'   ×'));e.style.whiteSpace='pre';cabe(e,30);await fogonazo(e,FOTO[n]);R.seg+=3;return pregunta('¿Qué decía?',o,b)});
+const bloque=n=>intentos(async()=>{await punto();const s=Array.from({length:REN[n]},()=>trozo(2)).flat(),une=x=>x.reduce((a,w,i)=>a+(i?i%2?' ':'\n':'')+w,''),[b,o]=parecidas(s,une),e=pinta1(E('div','cen',b));e.style.whiteSpace='pre';e.style.lineHeight='1.5';cabe(e,30);await fogonazo(e,BLQ[n]);R.seg+=4;return pregunta('¿Qué bloque era?',o,b,'dos')});
+const finLectura=()=>{if(T.id){D.txt[T.id]=T.k}return{g:ritmo()+' ppm',t:`${R.pal} palabras de «${T.titulo}»`}};
+async function fija(n,c){R.dur=75;const e=pinta1(E('div','cen'));while(R.seg<R.dur){const g=grupo(c);e.textContent=g.join(' ');cabe(e,34);clic();await paso(60000/fpm(n));R.pal+=g.length}return finLectura()}
+async function columnas(n,c){R.dur=75;const z=zona();while(R.seg<R.dur){const M=Math.max(4,Math.floor((z.clientHeight-30)/43)),G=Array.from({length:M},()=>grupo(c)),co=E('div','colu',null,...G.map(g=>E('div','',g.join(' '))));z.replaceChildren(co);
+    for(const d of co.children)d.style.display='table',d.style.margin='0 auto',d.offsetWidth>z.clientWidth-24&&(d.style.fontSize='19px');
+    for(let i=0;i<M;i++){co.children[i-1]?.classList.remove('ya');co.children[i].classList.add('ya');clic(i?1000:1400);await paso(60000/fpm(n));R.pal+=G[i].length;if(R.seg>=R.dur)break}}return finLectura()}
+async function renglon(n,f){R.dur=150;const z=zona(),px=D.cfg.letra,ctx=document.createElement('canvas').getContext('2d');ctx.font=`${px}px ${FF[aj.ff]}`;const an=s=>ctx.measureText(s).width;
+  while(R.seg<R.dur){const A=Math.min(z.clientWidth-36,an('como ')*12.5),alto=px*2.1,M=Math.max(3,Math.floor((z.clientHeight-24)/alto)),pg=E('div','pag'),L=[];pg.style.cssText=`width:${A}px;height:${M*alto}px;font-size:${px}px;line-height:${alto*.8}px`;
+    for(let i=0;i<M;i++){const g=[];let s='';for(;;){const w=T.W[T.k],q=s?s+' '+w[0]:w[0];if(s&&an(q)>A)break;s=q;g.push(w);toma();if(w[1])break}L.push({s,n:g.length,w:an(s)});const d=E('div','',s);d.style.height=alto+'px';pg.append(d)}
+    const a=E('i'),b=E('i');pg.append(a,b);z.replaceChildren(pg);
+    for(let i=0;i<M&&R.seg<R.dur;i++){const l=L[i],fs=Math.max(1,Math.min(f,Math.ceil(l.w/(A/f)-.12))),G=D.cfg.guias;a.hidden=b.hidden=G==='nunca';a.className=b.className=G==='apagan'&&i>=M/3?'te':'';
+      for(let k=0;k<fs;k++){a.style.left=A/f*(k+.12)+'px';b.style.left=Math.min(l.w,A/f*(k+.88))+'px';a.style.top=b.style.top=i*alto+alto*.8+'px';clic(k?1000:1400);await paso(60000/fpm(n))}R.pal+=l.n}}
+  return finLectura()}
+
+const EJ={
+ EL1:{f:n=>abierto(n,()=>[az(9)+1,az(10)]),s:3,n:'Números abiertos',c:'Dos cifras separadas: di el número que forman.',d:'Mira el centro, no las cifras. Ve las dos a la vez y di en voz alta el número completo: 6 y 7 es «sesenta y siete».'},
+ EL2:{f:n=>abierto(n,()=>[uno([...'bcdfglmnprstv']),uno([...'aeiou'])]),s:3,n:'Sílabas abiertas',c:'Dos letras separadas: di la sílaba.',d:'Igual que con los números: ojos en el centro, las dos letras al mismo tiempo y la sílaba en voz alta.'},
+ V1:{f:vistazo,s:3,n:'Renglón de un vistazo',c:'Una frase aparece un instante. ¿Qué decía?',d:'Fija la vista en el centro y abre la mirada hacia los lados hasta notar las dos × de los extremos. No recorras la frase: captúrala entera.',l:1},
+ V2:{f:bloque,s:3,n:'Bloque de un vistazo',c:'Varios renglones cortos en una sola foto.',d:'Quédate en el centro del bloque y abre la mirada también hacia arriba y hacia abajo. Cuesta más que a lo ancho; es normal.',l:1},
+ EO1:{f:bola,s:3,n:'Atrapa el círculo',c:'Salta de sitio: llega con los ojos.',d:'Mira el centro del círculo hasta que salte y búscalo enseguida. Mueve los ojos, no la cabeza.'},
+ EO2:{f:n=>salteado(n,[...'0123456789'],'número',[...'0123456789']),s:3,n:'Números salteados',c:'Uno se repite y otro falta.',d:'Aparecerán diez números por toda la pantalla. Al final te pregunto cuál salió dos veces y cuál no salió.'},
+ EO3:{f:n=>salteado(n,COSAS,'palabra'),s:3,n:'Palabras salteadas',c:'Una se repite y otra falta.',d:'Localiza cada palabra y léela de una sola foto. Al final, dos preguntas.'},
+ EO4:{f:parejas,s:3,n:'Parejas salteadas',c:'Dos palabras en cada salto.',d:'Lee las dos palabras a la vez, sin ir de una a otra. Al final, dos preguntas.'},
+ EPM1:{f:n=>concuerda(n,1),s:3,n:'Artículo y nombre',c:'¿Concuerdan? Responde rápido.',d:'«Las casas» está bien; «el gatas», mal. Diez frases: mide tu tiempo de reacción y cada fallo suma 2 segundos.'},
+ EPM2:{f:n=>concuerda(n,2),s:3,n:'Nombre y adjetivo',c:'¿Concuerdan? Responde rápido.',d:'«Flor blanca» está bien; «perros vieja», mal. Fíjate en género y número.'},
+ EPM3:{f:n=>concuerda(n,3),s:3,n:'Frase de tres palabras',c:'Artículo, nombre y adjetivo.',d:'Ahora son tres palabras. Léelas de una sola foto y decide.'},
+ EVM:{f:memoria,s:4,n:'Lista fugaz',c:'Frutas, meses, países y nombres.',d:'Lee la lista sin repetirla por dentro. Al final te pregunto qué salió dos veces y qué no salió. Las cuatro listas se alternan para que no se mezclen.'},
+ EMD1:{f:n=>eidetica(n,2),s:3,n:'Destello de 2 cifras',c:'Las ves un instante y las escribes.',d:'Mira el punto y espera. Captura todas las cifras juntas y escríbelas en orden, de izquierda a derecha.'},
+ EMD2:{f:n=>eidetica(n,4),s:3,n:'Destello de 4 cifras',c:'Cuatro cifras en dos filas.',d:'Mira el punto y abre el campo. Escribe primero la fila de arriba y después la de abajo.'},
+ EMD3:{f:n=>eidetica(n,6),s:3,n:'Destello de 6 cifras',c:'Seis cifras en dos filas.',d:'Mira el punto y abre el campo. Escribe primero la fila de arriba y después la de abajo.'},
+ EL3:{f:n=>fija(n,2),s:1,n:'Dos palabras, ojos quietos',c:'El texto pasa por el mismo sitio.',d:'No muevas los ojos: las palabras llegan de dos en dos al centro. En silencio, sin pronunciar por dentro.',l:1,v:1},
+ EL4:{f:n=>fija(n,3),s:1,n:'Tres palabras, ojos quietos',c:'El texto pasa por el mismo sitio.',d:'Igual que el anterior, con tres palabras por foto.',l:1,v:1},
+ EL5:{f:n=>columnas(n,2),s:1,n:'Columna de dos palabras',c:'Una foto por renglón, bajando.',d:'Una parada real en cada renglón, sin arrastrar la vista. La raya marca dónde va el ritmo; si quieres, sigue el centro con el dedo.',l:1,v:1},
+ EL6:{f:n=>columnas(n,3),s:1,n:'Columna de tres palabras',c:'Una foto por renglón, bajando.',d:'Igual que la anterior, con renglones de tres palabras. Fija la vista en la parte alta de las letras.',l:1,v:1},
+ EL7:{f:n=>renglon(n,3),s:2,n:'Renglón en 3 fotos',c:'Texto real: tres saltos por renglón.',d:'Los dos puntos abren cada zona: mira entre ellos y captura todo el grupo. Al principio limítate a seguirlos; luego lee sin prestarles atención. No vuelvas atrás.',l:1,v:1,g:1},
+ EL8:{f:n=>renglon(n,2),s:2,n:'Renglón en 2 fotos',c:'La meta del método: dos saltos.',d:'Un vaivén, como un limpiaparabrisas: izquierda, derecha. Altérnalo con las 3 fotos hasta que te resulte cómodo.',l:1,v:1,g:1}};
+const FAM=[['Campo visual','Ver más palabras sin mover los ojos.','EL1 EL2 V1 V2'],['Ojos ágiles','Llegar rápido y parar en seco.','EO1 EO2 EO3 EO4'],['Mente rápida','Entender al ritmo al que lees.','EPM1 EPM2 EPM3'],['Memoria','Retener lo que pasa deprisa.','EVM'],['Memoria fotográfica','Capturar en una fracción de segundo.','EMD1 EMD2 EMD3'],['Lectura por fotos','La técnica, con el texto de tu libro.','EL3 EL4 EL5 EL6 EL7 EL8']];
+const COMPLETA='EL1 EL2 EO1 EO2 EO3 EO4 EPM1 EPM2 EPM3 EVM EMD1 EMD2 EMD3 V1 V2 EL3 EL4 EL5 EL6 EL7 EL8'.split(' ');
+const corta=()=>{const d=Math.floor(Date.now()/864e5),e=s=>{const a=s.split(' ');return a[d%a.length]};return[e('EL1 EL2'),e('EO1 EO2 EO3 EO4'),e('V1 V2'),e('EPM1 EPM2 EPM3'),e('EMD1 EVM EMD2 EMD3'),e('EL3 EL4 EL5 EL6'),e('EL7 EL8')]};
+
+/* ----- Pantallas ----- */
+const cab=(t,atras)=>{const b=B('ico','',atras);b.setAttribute('aria-label','Volver');b.innerHTML='<svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>';return E('div','pCab',null,b,E('h1','',t))};
+const pon2=(...h)=>{P.replaceChildren(...h.filter(Boolean));scrollTo(0,0)};
+const elige=(ops,v,f)=>{const d=E('div','elige');for(const[k,s]of ops){const b=B('',s,()=>{d.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));f(k)});b.setAttribute('aria-pressed',k===v);d.append(b)}return d};
+const desliza=(t,min,max,st,v,f,u)=>{const o=E('output','',u(v)),i=E('input');o.style.width='auto';Object.assign(i,{type:'range',min,max,step:st,value:v});i.setAttribute('aria-label',t);i.oninput=()=>{o.textContent=u(+i.value);f(+i.value)};return E('div','',null,E('span','pL',t),E('div','tam',null,i,o))};
+function menu(){S=null;const h=dia(),sem=[...Array(7)].reduce((s,_,i)=>{const d=new Date();d.setDate(d.getDate()-i);const x=D.dias[dia(d)];return x?[s[0]+1,s[1]+x]:s},[0,0]),ult=D.tests.at(-1),min=s=>Math.round(s/60);
+  const hechos=Object.values(D.dias).filter(s=>s>=60).length,hizo=D.tests.some(t=>t.p===D.bl);
+  const nums=E('div','pN',null,E('div','',null,E('b','',min(D.dias[h]||0)),'min hoy'),E('div','',null,E('b','',sem[0]),'días esta semana'),E('div','',null,E('b','',ult?ult.V:'—'),'ppm en la última prueba'));
+  const bl=elige([[1,'Bloque 1'],[2,'Bloque 2'],[3,'Bloque 3']],D.bl,k=>{D.bl=k;salva();menu()});
+  const fam=FAM.flatMap(([t,s,l])=>[E('h2','',t),E('p','pS',s),...l.split(' ').map(id=>{const e=EJ[id],b=B('pE','',()=>{S={cola:[id],i:0,s:0,max:9};previa()});b.append(E('span','',null,E('b','',e.n),E('small','',e.c)),E('i','','Nivel '+enBloque(D.niv[id]||0)));return b})]);
+  const pr=PRUEBAS.map((p,i)=>{const r=D.tests.filter(t=>t.p===i).at(-1),b=B('pE','',()=>prueba(i));b.append(E('span','',null,E('b','',p.t),E('small','',r?`${r.V} ppm leyendo · ${r.Vm} ppm retenidas`:'Mide tu velocidad y cuánto retienes')),E('i','',r?'✓':'Hacer'));return b});
+  const met=E('details','',null,E('summary','','El método en breve'),...['El ojo solo ve con nitidez cuando está quieto. Leer bien es encadenar paradas («fotos») sobre grupos de palabras, no arrastrar la vista letra por letra.','No existe la foto de una página entera: el propio autor lo considera un mito. Lo realista es captar unas 3 o 4 palabras por foto, y hasta 6 con práctica.','El orden es técnica, práctica y entrenamiento: primero columnas cortas, después el renglón en 3 fotos y por último en 2.','No pronuncies por dentro, no vuelvas atrás y no leas con miedo a perderte algo. Si algo queda confuso, termina y repasa después.','Mantén el texto recto y a unos 30 o 35 cm de los ojos.','Velocidad sin retención no sirve. Si al correr más retienes menos, baja un poco: busca el punto en que lees, entiendes y recuerdas a la vez. En textos difíciles es normal ir más despacio.'].map(s=>E('p','',s)));
+  const aju=E('details','',null,E('summary','','Ajustes de la práctica'),E('span','pL','Metrónomo'),elige([['si','Con sonido'],['no','En silencio']],D.cfg.son,k=>{D.cfg.son=k;salva()}),E('span','pL','Separación en números y sílabas'),elige([['normal','Normal'],['ancha','Ancha'],['maxima','Máxima']],D.cfg.sep,k=>{D.cfg.sep=k;salva()}));
+  pon2(cab('Entrenar lectura rápida',()=>{P.hidden=true;casa()}),nums,!D.tests.length&&B('pG si','Empieza por la prueba inicial',()=>prueba(0),'Así sabrás de dónde partes'),bl,
+    E('p','pS',D.bl===1?'Niveles 1 a 3. Entrena al menos una semana y haz la prueba del bloque 1 antes de pasar al 2.':D.bl===2?'Niveles 4 a 6. Otra semana como mínimo y la prueba del bloque 2.':'Niveles 7 a 9, los más exigentes. Cierra con la prueba del bloque 3.'),
+    hechos>=7&&!hizo&&D.tests.length?E('p','',`Ya llevas ${hechos} días de entrenamiento: puedes hacer la prueba del bloque ${D.bl}.`):null,
+    B('pG'+(D.tests.length?' si':''),'Sesión corta',()=>{S={cola:corta(),i:0,s:0,max:2,ses:1};previa()},'7 ejercicios, unos 15 minutos'),B('pG','Sesión completa',()=>{S={cola:COMPLETA,i:0,s:0,max:9,ses:1};previa()},'Todos en orden, unos 45 minutos'),
+    ...fam,E('h2','','Pruebas'),E('p','pS','Lee una vez, sin volver atrás, y responde de memoria.'),...pr,E('h2','','Más'),aju,met)}
+const total=()=>Math.min(S.max,EJ[S.cola[S.i]].s);
+function previa(niv){const id=S.cola[S.i],e=EJ[id];let n=niv??enBloque(D.niv[id]||0);const L=lee('lista',[]);
+  const op=E('div','elige'),libre=desliza('Velocidad libre',60,330,15,D.cfg.libre,v=>{D.cfg.libre=v;salva()},v=>v+' fotos/min');libre.hidden=n!==0;
+  for(const k of[base(),base()+1,base()+2,...(e.v?[0]:[])]){const b=B('',k?'Nivel '+k:'Libre',()=>{n=k;libre.hidden=k!==0;op.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});b.setAttribute('aria-pressed',k===n);op.append(b)}
+  const s=E('select');s.setAttribute('aria-label','Texto para practicar');for(const[v,t]of[...L.map(m=>[m.id,m.titulo]),['propio','Texto de práctica']]){const o=E('option','',t);o.value=v;s.append(o)}s.value=L.some(m=>m.id===D.cfg.libro)||D.cfg.libro==='propio'?D.cfg.libro:L[0]?.id||'propio';s.onchange=()=>{D.cfg.libro=s.value;T=null;salva()};
+  pon2(cab(S.ses?`Ejercicio ${S.i+1} de ${S.cola.length}`:'Ejercicio',menu),E('h2','',e.n),E('p','',e.d),E('p','pS',`Serie ${S.s+1} de ${total()}`),op,e.v&&libre,e.l&&E('span','pL','Texto'),e.l&&s,
+    e.g&&E('span','pL','Puntos guía'),e.g&&elige([['siempre','Siempre'],['apagan','Se atenúan'],['nunca','Sin guía']],D.cfg.guias,k=>{D.cfg.guias=k;salva()}),e.g&&desliza('Tamaño de letra',14,28,1,D.cfg.letra,v=>{D.cfg.letra=v;salva()},v=>v),e.g&&innerWidth<innerHeight&&E('p','pS','Con el teléfono en horizontal cabe un renglón más largo, cercano al ideal de 12 palabras.'),
+    B('pG si','Empezar',()=>corre(id,n)),S.ses&&B('pG','Saltar este ejercicio',sigue))}
+function sigue(){S.i++;S.s=0;S.i<S.cola.length?previa():fin()}
+function fin(){pon2(cab('Sesión terminada',menu),E('p','pRes',Math.round((D.dias[dia()]||0)/60)+' min'),E('p','','de entrenamiento hoy. Lo que más ayuda es la constancia: mejor un rato cada día que mucho de golpe.'),B('pG si','Volver al entrenamiento',menu),B('pG','Ir a leer',()=>{P.hidden=true;casa()}))}
+async function corre(id,n){const e=EJ[id];try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  R={vivo:true,seg:0,reloj:0,pal:0,k:0};const r=R,x=B('cerrar','Salir',()=>{r.vivo=false;r.corte?.()}),es=E('div','',null,E('div','',null,E('span','',e.n+(n?' · nivel '+n:' · libre')),x),E('div'),E('div'));es.id='escena';es.children[0].id='eCab';es.children[1].id='eHilo';es.children[2].id='zona';
+  es.children[2].onclick=v=>{if(v.target.closest('button,.preg'))return;if(r.pausa){r.pausa=false;r.sigue?.()}else if(r.seg&&(r.dur||r.pausable))r.pausa=true};P.append(es);document.body.style.overflow='hidden';
+  try{luzP=await navigator.wakeLock?.request('screen')}catch{}
+  let res=null;try{if(e.l)await texto();for(const c of[3,2,1]){zona(E('div','cen',c));await dorme(600)}zona();res=await e.f(n)}catch(q){if(q!==CORTE)console.error(q)}
+  r.vivo=false;es.remove();document.body.style.overflow='';luzP?.release().catch(()=>{});luzP=null;D.dias[dia()]=Math.round((D.dias[dia()]||0)+r.seg);salva();
+  res?resultado(id,n,res):previa(n)}
+/* Rutina del curso: una serie cómoda, otra en el límite y la última por encima */
+function resultado(id,n,q){const e=EJ[id],ult=S.s+1>=total();
+  const va=r=>{if(n&&r>=0)D.niv[id]=n;else if(n)D.niv[id]=Math.max(1,n-1);salva();const nx=n?enBloque(r>0?n+1:r<0?n-1:S.s>=1?n+1:n):0;S.s++;
+    const otra=()=>corre(id,nx);
+    pon2(cab(e.n,menu),E('p','pRes',q.g),E('p','',q.t),ult?B('pG si',S.ses?(S.i+1<S.cola.length?'Siguiente ejercicio':'Terminar la sesión'):'Volver a los ejercicios',S.ses?sigue:menu):B('pG si',`Serie ${S.s+1} de ${total()}`,otra,nx?'Nivel '+nx:'Velocidad libre'),
+      B('pG','Repetir igual',()=>{S.s=Math.max(0,S.s-1);corre(id,n)}),!ult&&B('pG','Cambiar nivel o ajustes',()=>previa(nx)),!ult&&S.ses&&B('pG','Siguiente ejercicio',sigue))};
+  if(q.r!==undefined)return va(q.r);
+  pon2(cab(e.n,menu),E('p','pRes',q.g),E('p','',q.t),E('h2','','¿Cómo te fue?'),E('p','pS','Con tu respuesta elijo el nivel de la siguiente serie.'),B('pG','Cómodo',()=>va(1)),B('pG','En mi límite',()=>va(0)),B('pG','Me costó',()=>va(-1)))}
+
+/* ----- Pruebas: velocidad (V) y velocidad de retención (Vm), descontando los aciertos que daría el azar ----- */
+function prueba(i){const p=PRUEBAS[i],pal=p.x.split(/\s+/).length,rep=D.tests.some(t=>t.p===i);
+  pon2(cab(p.t,menu),E('p','','Lee el texto una sola vez, a tu ritmo y disfrutándolo. Al terminar, pulsa el botón que hay debajo y responde 10 preguntas sin volver a mirar.'),E('p','pS',i?'Usa la técnica que hayas entrenado: 2 o 3 fotos por renglón.':'Lee como lees siempre: se trata de saber de dónde partes.'),rep&&E('p','pS','Ya hiciste esta prueba. Si la repites, el resultado saldrá más alto porque conoces el texto.'),
+    B('pG si','Empezar a leer',()=>{const a=performance.now();pon2(E('div','pT',null,...p.x.split('\n').map(s=>E('p','',s))),B('pG si','He terminado',()=>{const V=Math.round(pal/((performance.now()-a)/60000));preguntas(i,V)}))},`${pal} palabras, unos 2 minutos`))}
+function preguntas(i,V){const q=PRUEBAS[i].q;let k=0,ok=0;const va=()=>{if(k===q.length){const Vm=Math.round(V*Math.max(0,(ok-2.5)/7.5));D.tests.push({p:i,V,Vm,ok,f:hoy()});salva();return nota(i)}
+    const[t,b,...o]=q[k];pon2(E('p','pS',`Pregunta ${k+1} de ${q.length}`),E('h2','',t),...mezcla([b,...o]).map(x=>B('pG',x,()=>{if(x===b)ok++;k++;va()})))};va()}
+function nota(i){const t=D.tests.at(-1),a=D.tests.find(x=>x.p===0),pc=t.V?Math.round(t.Vm/t.V*100):0,V=t.V;
+  const g=V<150?'baja, incluso sin técnica':V<200?'media sin técnica':V<250?'media-alta sin técnica':V<350?'alta sin técnica; aún por debajo de lo que se busca con técnica':V<450?'inicial con técnica':V<600?'media con técnica':V<800?'alta con técnica':'muy alta';
+  pon2(cab(PRUEBAS[i].t,menu),E('div','pN',null,E('div','',null,E('b','',V),'ppm leyendo'),E('div','',null,E('b','',t.Vm),'ppm retenidas'),E('div','',null,E('b','',t.ok+'/10'),'aciertos')),E('p','',`Tu velocidad es ${g}. Retuviste cerca del ${pc} %, ya descontado lo que se acierta por azar.`),
+    E('p','',V>1000?'¿Leíste el texto entero? A esta velocidad es muy difícil comprender; tómalo como un ojeo.':pc<33?'Retuviste poco: prueba a leer algo más despacio la próxima vez.':pc>75?'Retienes muy bien: tienes margen para subir la velocidad.':'Buen equilibrio entre velocidad y retención.'),
+    i&&a?E('p','',`En la prueba inicial leías a ${a.V} ppm y retenías ${a.Vm}.`):null,B('pG si','Volver al entrenamiento',menu))}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&R?.vivo&&R.dur)R.pausa=true});
+addEventListener('keydown',e=>{if(R?.vivo&&R.tecla&&!e.ctrlKey&&!e.metaKey)R.tecla(e.key.toLowerCase())});
+return{abre(){carga();T=null;$('inicio').hidden=true;P.hidden=false;menu()},
+  /* Suma una copia de seguridad: se quedan los niveles de aquí, y de los días el que tenga más tiempo */
+  suma(x){if(!x||typeof x!=='object')return;carga();const n=v=>Number.isFinite(v)&&v>=0;for(const[k,v]of Object.entries(x.niv||{}))if(EJ[k]&&n(v)&&v<=9)D.niv[k]??=v;
+    for(const[k,v]of Object.entries(x.dias||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&n(v))D.dias[k]=Math.max(D.dias[k]||0,v);
+    if(Array.isArray(x.tests)){const c=t=>[t.p,t.V,t.Vm,t.ok,t.f].join();for(const t of x.tests)if(PRUEBAS[t?.p]&&n(t.V)&&n(t.Vm)&&n(t.ok)&&Array.isArray(t.f)&&t.f.every(n)&&!D.tests.some(y=>c(y)===c(t)))D.tests.push({p:t.p,V:t.V,Vm:t.Vm,ok:t.ok,f:t.f})}
+    if([1,2,3].includes(x.bl))D.bl=Math.max(D.bl,x.bl);salva()}}})();
+$('entrena').onclick=PR.abre;
+
 aplica();const ult=lee('ultimo',null);ult?trae(ult):casa();
 /* Sin internet: sw.js guarda la página y las tipografías */
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
